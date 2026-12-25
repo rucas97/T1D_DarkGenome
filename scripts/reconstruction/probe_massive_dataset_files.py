@@ -3,7 +3,7 @@
 
 Downloads the dataset parameter XML and matched islet MGF/mzIdentML files for
 one HLA-II set plus its blank control. A RAW file is checked with a byte-range
-request only; the multi-hundred-GB? no, multi-GB collection is never bulk
+request only; the large collection is never bulk
 downloaded by this script. All failures are recorded in JSON.
 """
 import argparse
@@ -17,13 +17,11 @@ from pathlib import Path
 ACCESSION = "MSV000093843"
 SAMPLES = [
     "20201202_Lumos_Stern_Islet_Set1_DR_2",
-    "20201202_Lumos_Stern_Islet_Set1_DQ_4",
-    "20201202_Lumos_Stern_Islet_Set1_DP_3",
     "20201202_Lumos_Stern_Islet_Set1_blank_1",
 ]
 
 
-def resolve_usi(usi: str, timeout: int = 60) -> str:
+def resolve_usi(usi: str, timeout: int = 30) -> str:
     resolver = "https://dashboard.gnps2.org/downloadlink?" + urllib.parse.urlencode({"usi": usi})
     request = urllib.request.Request(resolver, headers={"User-Agent": "SIMALR-public-data-audit/1.0"})
     with urllib.request.urlopen(request, timeout=timeout) as response:
@@ -48,7 +46,7 @@ def stream_download(url: str, destination: Path, expected_size: int | None) -> d
     destination.parent.mkdir(parents=True, exist_ok=True)
     temporary = destination.with_suffix(destination.suffix + ".part")
     try:
-        with urllib.request.urlopen(request, timeout=180) as response, temporary.open("wb") as out:
+        with urllib.request.urlopen(request, timeout=120) as response, temporary.open("wb") as out:
             status = response.status
             final_url = response.geturl()
             content_type = response.headers.get("Content-Type")
@@ -132,7 +130,7 @@ def probe_raw_range(url: str) -> dict:
             "Range": "bytes=0-4095",
         },
     )
-    with urllib.request.urlopen(request, timeout=90) as response:
+    with urllib.request.urlopen(request, timeout=30) as response:
         sample = response.read(4096)
         return {
             "http_status": response.status,
