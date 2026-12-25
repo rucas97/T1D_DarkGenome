@@ -10,6 +10,7 @@ on:
       - "scripts/reconstruction/reconstruct_gencode_transcripts_from_gtf.py"
       - "scripts/reconstruction/transcript_sense_orf_finder.py"
       - "scripts/reconstruction/build_candidate_peptides.py"
+      - "scripts/reconstruction/recover_pmc_supplements.py"
       - "data/reference/SIMALR_RefSeq_NR_149097.1.fa"
   workflow_dispatch:
 
@@ -30,6 +31,10 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.11"
+
+      - name: Recover public PMC supplementary tables
+        run: |
+          python scripts/reconstruction/recover_pmc_supplements.py --pmcid PMC12624573 --outdir data/reference/pmc_supplements/PMC12624573
 
       - name: Seed recovery with independently pinned RefSeq sequence
         run: |
@@ -64,6 +69,7 @@ jobs:
           name: simalr-public-reconstruction-${{ github.run_id }}
           path: |
             data/reference/simalr_recovery/
+            data/reference/pmc_supplements/
             results/orfs/
             results/immunopeptidomics/
           if-no-files-found: error
