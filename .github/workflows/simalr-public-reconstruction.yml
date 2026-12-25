@@ -7,6 +7,7 @@ on:
     paths:
       - ".github/workflows/simalr-public-reconstruction.yml"
       - "scripts/reconstruction/recover_simalr_references.py"
+      - "scripts/reconstruction/reconstruct_gencode_transcripts_from_gtf.py"
       - "scripts/reconstruction/transcript_sense_orf_finder.py"
       - "scripts/reconstruction/build_candidate_peptides.py"
       - "data/reference/SIMALR_RefSeq_NR_149097.1.fa"
@@ -39,10 +40,15 @@ jobs:
         run: |
           python scripts/reconstruction/recover_simalr_references.py --outdir data/reference/simalr_recovery --skip-massive
 
-      - name: Enumerate GENCODE v46 transcript-sense ORFs
-        if: ${{ hashFiles('data/reference/simalr_recovery/SIMALR_GENCODE_v46.fa') != '' }}
+      - name: Reconstruct GENCODE v46 cDNAs from GTF and UCSC hg38 sequence
+        if: ${{ hashFiles('data/reference/simalr_recovery/SIMALR_GENCODE_v46.gtf') != '' }}
         run: |
-          python scripts/reconstruction/transcript_sense_orf_finder.py --fasta data/reference/simalr_recovery/SIMALR_GENCODE_v46.fa --output results/orfs/SIMALR_GENCODE_v46_transcript_sense.tsv --min-aa 8
+          python scripts/reconstruction/reconstruct_gencode_transcripts_from_gtf.py --gtf data/reference/simalr_recovery/SIMALR_GENCODE_v46.gtf --output data/reference/simalr_recovery/SIMALR_GENCODE_v46_reconstructed.fa --manifest data/reference/simalr_recovery/SIMALR_GENCODE_v46_transcript_manifest.tsv
+
+      - name: Enumerate GENCODE v46 transcript-sense ORFs
+        if: ${{ hashFiles('data/reference/simalr_recovery/SIMALR_GENCODE_v46_reconstructed.fa') != '' }}
+        run: |
+          python scripts/reconstruction/transcript_sense_orf_finder.py --fasta data/reference/simalr_recovery/SIMALR_GENCODE_v46_reconstructed.fa --output results/orfs/SIMALR_GENCODE_v46_transcript_sense.tsv --min-aa 8
 
       - name: Enumerate RefSeq transcript-sense ORFs
         run: |
