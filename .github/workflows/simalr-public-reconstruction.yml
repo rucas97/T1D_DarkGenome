@@ -13,6 +13,7 @@ on:
       - "scripts/reconstruction/recover_pmc_supplements.py"
       - "scripts/reconstruction/extract_pmc_immunopeptidomics.py"
       - "scripts/reconstruction/inventory_massive_dataset.py"
+      - "scripts/reconstruction/probe_massive_dataset_files.py"
       - "data/reference/SIMALR_RefSeq_NR_149097.1.fa"
   workflow_dispatch:
 
@@ -112,7 +113,11 @@ jobs:
         run: |
           python scripts/reconstruction/inventory_massive_dataset.py --accession MSV000093843 --outdir data/reference/massive_inventory
 
-      - name: Upload MassIVE inventory
+      - name: Download and validate a controlled islet HLA-II subset
+        run: |
+          python scripts/reconstruction/probe_massive_dataset_files.py --inventory data/reference/massive_inventory/MSV000093843_GNPS2_filename_inventory.csv --outdir data/reference/massive_inventory/probe
+
+      - name: Upload MassIVE inventory and download probes
         uses: actions/upload-artifact@v4
         with:
           name: simalr-massive-inventory-${{ github.run_id }}
