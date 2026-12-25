@@ -111,7 +111,7 @@ The non-specific enzyme definition is:
 - [COMET_ENZYME_INFO]
 - 0. Cut_everywhere 0 - -
 
-Use peptide_mass_units = 2 for ppm precursor tolerance, fragment_bin_tol = 0.025 or 0.05 for the respective sensitivity run, fragment_bin_offset = 0.0, and theoretical_fragment_ions = 0 for high-resolution fragment data. The precursor_tolerance_type parameter applies only to amu/mmu tolerances and should remain at its default for ppm searches. isotope_error = 0 is an explicit independent-analysis setting because the original isotope-error setting is not reported in the recovered metadata.
+Use peptide_mass_units = 2 for ppm precursor tolerance. In Comet 2026.03, set peptide_mass_tolerance_lower = -5 and peptide_mass_tolerance_upper = 5 for the MZID-recorded run; use -10 and +10 for the article-method run. Set fragment_bin_tol = 0.025 or 0.05 for the respective sensitivity run, fragment_bin_offset = 0.0, and theoretical_fragment_ions = 0 for high-resolution fragment data. The precursor_tolerance_type parameter applies only to amu/mmu tolerances and should remain at its default for ppm searches. isotope_error = 0 is an explicit independent-analysis setting because the original isotope-error setting is not reported in the recovered metadata.
 
 Comet parameter references:
 - Release 2026.03: https://uwpr.github.io/Comet/releases/release_202603.html
