@@ -132,7 +132,7 @@ def main():
             manifest["searches"].append(record)
             if proc.returncode != 0:
                 (args.outdir / "comet_run_manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
-                raise RuntimeError(f"Comet failed for {mgf.name} under {config_name}: {proc.stderr[-2000:]}")
+                raise RuntimeError(f"Comet failed for {mgf.name} under {config_name}. STDOUT:\n{proc.stdout[-4000:]}\nSTDERR:\n{proc.stderr[-4000:]}")
     (args.outdir / "comet_run_manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
     print(json.dumps({"search_count": len(manifest["searches"]), "comet_sha256": manifest["comet_binary_sha256"], "database_sha256": manifest["database_sha256"]}, indent=2))
 
