@@ -129,7 +129,7 @@ Source: https://doi.org/10.5281/zenodo.15115102
 
 ### 6.2 Precursor charge range
 
-The four pilot MGF files contain precursor charge states up to 8+. Comet's documented default maximum precursor charge is 6, so the search explicitly sets min_precursor_charge = 1 and max_precursor_charge = 9 (the documented maximum allowed value) to avoid silently excluding the observed 7+ and 8+ spectra.
+The four pilot MGF files contain precursor charge states up to 8+. Comet's documented default maximum precursor charge is 6, so the search explicitly sets min_precursor_charge = 2 and max_precursor_charge = 9 (the documented maximum allowed value) to avoid silently excluding the observed 7+ and 8+ spectra.
 
 
 ### 6.3 Comet command-line invocation
