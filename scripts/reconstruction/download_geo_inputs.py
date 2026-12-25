@@ -79,8 +79,10 @@ def download(url: str, dest: Path, retries: int = 3) -> None:
 
 
 def verify_gzip(path: Path) -> None:
+    # Consume the full stream so gzip CRC/truncation errors are detected.
     with gzip.open(path, "rb") as stream:
-        stream.read(1)
+        while stream.read(1024 * 1024):
+            pass
 
 
 def main() -> None:
