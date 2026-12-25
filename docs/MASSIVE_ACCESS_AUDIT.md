@@ -3,7 +3,7 @@
 **Status date:** 2026-12-26  
 **Dataset:** MSV000093843  
 **MassIVE dataset task:** `b0735941bba047119c03dec7596e8820`  
-**Execution status:** metadata inspected; file download and spectral re-search not performed.
+**Execution status:** GNPS2 inventory recovered; a controlled islet HLA-DR MGF, blank-control mzIdentML, and dataset parameter XML downloaded and validated; targeted SIMALR re-search not yet performed.
 
 ## 1. Repository access finding
 
@@ -11,13 +11,13 @@ The authoritative MassIVE dataset summary resolves to:
 
 `https://massive.ucsd.edu/ProteoSAFe/dataset.jsp?task=b0735941bba047119c03dec7596e8820`
 
-It identifies the accession as **MSV000093843**, titled *The Antigen Presentation Landscape of Cytokine-Stressed Human Pancreatic Islets*. The record is marked **Partial Public**. The page does not populate a visible number-of-files, total-size, or spectra count. Its Browse Dataset Files page likewise exposes no usable file listing in the browser view. Therefore, public metadata confirmation must not be confused with verified access to raw spectra or search-result files.
+It identifies the accession as **MSV000093843**, titled *The Antigen Presentation Landscape of Cytokine-Stressed Human Pancreatic Islets*. The record is marked **Partial Public**. The browser-facing page does not populate a visible number-of-files, total-size, or spectra count. A separate GNPS2 dataset-cache query has now recovered a machine-readable inventory of 157 file records. The Partial Public label therefore does not mean that no files are available; it remains important to distinguish indexed metadata from verified file downloads.
 
 The MassIVE summary describes the study as MHC-I and MHC-II (HLA-DR, HLA-DQ, HLA-DP) peptide elution from cytokine-treated human islets and homologous spleen donors. The record displays a CC0 1.0 dataset license. The MassIVE summary also warns that this imported dataset may not contain all raw spectra originally deposited in PRIDE and that available spectra may consist only of processed peak lists suitable for reanalysis.
 
 ## 2. What this means for the SIMALR test
 
-The resource is biologically relevant, but its current public file availability is not yet sufficient to claim that a custom SIMALR search can be run. The following are separate access requirements:
+The resource is biologically relevant, and a limited public subset is now demonstrably downloadable. The following remain separate requirements for a complete, controlled SIMALR re-search:
 - original vendor raw files, or an open peak-list representation such as mzML/mzXML/mgf;
 - sample/fraction metadata linking each file to tissue, donor, treatment, and HLA immunoaffinity fraction;
 - original identification result files and search parameters;
@@ -33,11 +33,11 @@ A custom re-search must use the verified transcript-sense SIMALR ORFs, a documen
 
 ## 4. Immediate access workflow
 
-1. Attempt the MassIVE FTP route and inspect the dataset directory manifest.
-2. If the dataset is genuinely partial-public with no downloadable spectra, inspect the associated ProteomeXchange/PRIDE record and request missing files from the lead contact.
-3. Obtain supplementary source tables from the published article where available; treat these as published identifications, not as a substitute for raw-spectrum re-search.
-4. Record exact filenames, file sizes, checksums, access date, sample mapping, and licensing.
-5. Do not run or report a custom search until the source files and sample mapping pass integrity checks.
+1. GNPS2 inventory and a controlled subset download have succeeded; the remaining files should be retrieved selectively, not in bulk.
+2. Obtain the corresponding islet HLA-DR/DQ/DP MGF and mzIdentML files, then expand to the second islet set and relevant blanks.
+3. Determine whether the vendor RAW files are fully downloadable; the initial byte-range probe returned HTTP 200 but the server did not honor the range header, so only 4 KB was read and no full RAW file was downloaded.
+4. Record exact filenames, file sizes, SHA-256 checksums, sample mapping, and licensing.
+5. Freeze a custom target-decoy search database and validation plan before running the SIMALR search.
 
 ## 5. Related Patch-seq dataset note
 
@@ -52,3 +52,45 @@ GSE270484 sample records identify human donor islet cells, Smart-seq2, GRCh38 al
 - BioProject: PRJNA1126733.
 
 No peptide detection or non-detection result is claimed.
+
+
+## 7. GNPS2 inventory and controlled download verification (2026-12-26)
+
+The GNPS2 dataset-cache endpoint returned HTTP 200 and a complete CSV inventory for MSV000093843:
+- 157 file records in total.
+- 52 vendor .raw files, approximately 37.66 GB combined.
+- 52 .mgf peak-list files, approximately 236.31 MB combined.
+- 52 .mzid identification-result files, approximately 699.46 MB combined.
+- One ccms_parameters/params.xml file (35,670 bytes).
+
+The dataset-cache rows report file_processed=No, zero parsed spectra_ms1/spectra_ms2, and blank instrument vendor/model fields for all 157 entries. These are GNPS2 indexing fields; they are not evidence that the underlying MGF or RAW files contain no spectra.
+
+### 7.1 Files downloaded and integrity checked
+
+A controlled download through the MassIVE/ProteoSAFe route recovered:
+- ccms_parameters/params.xml: 35,670 bytes; SHA-256 a38727937a0de91f3763b44c2e2aaa58f6853345de99f95737b995ae52c2ea85dedc.
+- peak/20201202_Lumos_Stern_Islet_Set1_DR_2.mzid_20201202_Lumos_Stern_Islet_Set1_DR_2.MGF: 1,760,948 bytes; SHA-256 7fc82b6ab297a87822cd681225a1f4196aa7dbd861c38a861ccb402a169c1914. It contains 1,393 balanced BEGIN IONS / END IONS blocks and is a valid MS/MS peak-list input.
+- library/20201202_Lumos_Stern_Islet_Set1_blank_1.mzid: 4,090,107 bytes; SHA-256 53f9ab0684d2bb52dd2758b03b0199df269020bc95c189b83b64773b78da61e2.
+
+The blank-control mzIdentML file contains 917 SpectrumIdentificationResult elements, 997 SpectrumIdentificationItem elements, 1,004 DBSequence elements, 816 Peptide elements, and 1,405 PeptideEvidence elements. It identifies Mascot in Proteome Discoverer 2.1.1.21 and Scaffold 5.2.2. Its search database includes SwissProt_Human_20190409_v31.fasta (42,484 sequences), not a SIMALR ORF database.
+
+The same blank-control mzIdentML protocol records:
+- non-specific enzyme specificity and zero missed cleavages;
+- precursor tolerance of ±5 ppm;
+- fragment tolerance of ±0.025 Da;
+- variable N-terminal glutamine-to-pyroglutamate modification (−17.026548 Da);
+- variable methionine oxidation (+15.994915 Da).
+
+This is direct evidence from one file only. The published methods section describes tolerances of 10 ppm and 0.05 Da; the discrepancy must be reconciled across individual mzIdentML files before selecting parameters for a reproduction. Do not assume every run used identical settings.
+
+### 7.2 Parameter-file and sample-design information
+
+The downloaded params.xml describes the dataset as MHC-I and MHC-II (HLA-DR, HLA-DQ, HLA-DP) bound-peptide elution from cytokine-treated human pancreatic islets and homologous spleen donors. It lists oxidized methionine and N-terminal glutamine pyroglutamate as variable modifications. Its raw_files, peak_list_files, and library_files fields provide sample-level file mapping for the dataset.
+
+### 7.3 Interpretation and next steps
+
+The controlled MGF download establishes that at least one islet HLA-DR MS/MS peak list is publicly retrievable and structurally valid. The initial RAW-file probe for raw/20201202_Lumos_Stern_Islet_Set1_DR_2.raw received HTTP 200; only 4,096 bytes were read, and the server did not honor the HTTP Range request. This is a connectivity check, not a complete RAW-file download.
+
+The GNPS2 download-link endpoint intermittently returned HTTP 429. The repository's direct MassIVE/ProteoSAFe download route succeeded for the files above. Additional targeted downloads should use the verified direct route with checksums and limited scope.
+
+No SIMALR-specific spectra search has been run yet. The MGF file is now a viable input for a controlled re-search, but the DR mzIdentML, remaining HLA-II MGF files, second-set replicates, and matched controls should be recovered before drawing any dataset-level conclusion.
