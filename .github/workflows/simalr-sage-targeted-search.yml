@@ -1,0 +1,127 @@
+name: SIMALR independent Sage spectral search
+
+on:
+  push:
+    branches:
+      - simalr-revision-2027
+    paths:
+      - ".github/workflows/simalr-sage-targeted-search.yml"
+      - "scripts/reconstruction/run_sage_search.py"
+      - "scripts/reconstruction/build_simalr_comet_database.py"
+      - "scripts/reconstruction/normalize_mgf_for_comet.py"
+      - "scripts/reconstruction/compare_mzid_peptides.py"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  targeted-sage-search:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Check out revision branch
+        uses: actions/checkout@v4
+        with:
+          ref: simalr-revision-2027
+
+      - name: Download closest-prior-release human Swiss-Prot artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: simalr-uniprot-swissprot-2019-02-51862404955
+          path: artifacts/uniprot
+          run-id: 51862404955
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Download MassIVE MGF and mzIdentML pilot artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: simalr-massive-inventory-51861095869
+          path: artifacts/massive
+          run-id: 51861095869
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Download GENCODE v46 transcript and ORF reconstruction artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: simalr-public-reconstruction-51861095869
+          path: artifacts/reference
+          run-id: 51861095869
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Compare original MZID pass-threshold peptides with SIMALR candidates
+        run: |
+          python scripts/reconstruction/compare_mzid_peptides.py \
+            --mzid-dir artifacts/massive/massive_inventory/probe/files/library \
+            --candidate-peptides artifacts/reference/results/immunopeptidomics/SIMALR_GENCODE_v46_8_15mers.tsv \
+            --outdir results/mzid_simalr_comparison
+
+      - name: Normalize MGF files while preserving measured fragment peaks
+        run: |
+          python scripts/reconstruction/normalize_mgf_for_comet.py \
+            --input-dir artifacts/massive/massive_inventory/probe/files/peak \
+            --outdir artifacts/normalized_mgf
+
+      - name: Download versioned cRAP contaminant FASTA files
+        run: |
+          mkdir -p data/reference/cRAP
+          curl --fail --location --retry 5 --retry-delay 5 --retry-all-errors \
+            "https://zenodo.org/records/15115102/files/crap_gpm.fasta?download=1" \
+            --output data/reference/cRAP/crap_gpm.fasta
+          curl --fail --location --retry 5 --retry-delay 5 --retry-all-errors \
+            "https://zenodo.org/records/15115102/files/crap_ccp.fasta?download=1" \
+            --output data/reference/cRAP/crap_ccp.fasta
+          curl --fail --location --retry 5 --retry-delay 5 --retry-all-errors \
+            "https://zenodo.org/records/15115102/files/crap_maxquant.fasta.gz?download=1" \
+            --output data/reference/cRAP/crap_maxquant.fasta.gz
+          sha256sum data/reference/cRAP/* | tee data/reference/cRAP/SHA256SUMS.txt
+
+      - name: Build combined target database and matched lncRNA ORF background
+        run: |
+          python scripts/reconstruction/build_simalr_comet_database.py \
+            --human-fasta artifacts/uniprot/SwissProt_Human_2019_02_canonical_plus_isoforms.fasta \
+            --orfs-tsv artifacts/reference/results/orfs/SIMALR_GENCODE_v46_transcript_sense.tsv \
+            --lncrna-fasta artifacts/reference/data/reference/simalr_recovery/gencode.v46.lncRNA_transcripts.fa.gz \
+            --mzid-dir artifacts/massive/massive_inventory/probe/files/library \
+            --crap-dir data/reference/cRAP \
+            --outdir data/reference/sage_database \
+            --background-per-candidate 500
+
+      - name: Download Sage 0.14.7 stable Linux binary
+        run: |
+          mkdir -p tools/sage
+          curl --fail --location --retry 5 --retry-delay 5 --retry-all-errors \
+            https://github.com/lazear/sage/releases/download/v0.14.7/sage-v0.14.7-x86_64-unknown-linux-gnu.tar.gz \
+            --output tools/sage/sage-v0.14.7.tar.gz
+          sha256sum tools/sage/sage-v0.14.7.tar.gz | tee tools/sage/SHA256SUMS.txt
+          tar -xzf tools/sage/sage-v0.14.7.tar.gz -C tools/sage
+          SAGE_BIN="$(find tools/sage -type f -name sage | head -n 1)"
+          test -n "$SAGE_BIN"
+          chmod +x "$SAGE_BIN"
+          "$SAGE_BIN" --version
+          echo "SAGE_BIN=$SAGE_BIN" >> "$GITHUB_ENV"
+
+      - name: Run Sage searches with both documented tolerance configurations
+        run: |
+          python scripts/reconstruction/run_sage_search.py \
+            --sage "$SAGE_BIN" \
+            --fasta data/reference/sage_database/SIMALR_target_decoy_search_targets.fasta \
+            --mgf-dir artifacts/normalized_mgf \
+            --outdir results/sage_simalr_pilot \
+            --threads 2
+
+      - name: Upload SIMALR Sage pilot search and database audit
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: simalr-sage-targeted-pilot-${{ github.run_id }}
+          path: |
+            data/reference/sage_database/
+            data/reference/cRAP/
+            artifacts/normalized_mgf/
+            results/mzid_simalr_comparison/
+            results/sage_simalr_pilot/
+            tools/sage/SHA256SUMS.txt
+          if-no-files-found: warn
+          retention-days: 30
