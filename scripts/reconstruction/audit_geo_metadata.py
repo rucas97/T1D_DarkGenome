@@ -13,8 +13,8 @@ import json
 import re
 from pathlib import Path
 
-SAMPLE_START = re.compile(r"^SAMPLE = (GSM\\d+)\\s*$")
-FIELD = re.compile(r"^!Sample_([^=]+?)\\s*=\\s?(.*)$")
+SAMPLE_START = re.compile(r"^SAMPLE = (GSM\d+)\s*$")
+FIELD = re.compile(r"^!Sample_([^=]+?)\s*=\s?(.*)$")
 
 
 def read_soft(path: Path) -> list[dict[str, str]]:
@@ -22,7 +22,7 @@ def read_soft(path: Path) -> list[dict[str, str]]:
     current: dict[str, str] | None = None
     with gzip.open(path, "rt", encoding="utf-8", errors="replace") as stream:
         for raw in stream:
-            line = raw.rstrip("\\r\\n")
+            line = raw.rstrip("\r\n")
             start = SAMPLE_START.match(line)
             if start:
                 if current is not None:
@@ -50,10 +50,10 @@ def read_soft(path: Path) -> list[dict[str, str]]:
 def matrix_header(path: Path) -> list[str]:
     opener = gzip.open if path.suffix == ".gz" else open
     with opener(path, "rt", encoding="utf-8", errors="replace", newline="") as stream:
-        first = stream.readline().rstrip("\\r\\n")
+        first = stream.readline().rstrip("\r\n")
     if not first:
         raise ValueError(f"Empty matrix: {path}")
-    return next(csv.reader([first], delimiter="\\t"))
+    return next(csv.reader([first], delimiter="\t"))
 
 
 def main() -> None:
@@ -74,7 +74,7 @@ def main() -> None:
 
     columns = sorted({key for record in records for key in record})
     with (out_dir / "GSE251911_sample_metadata.tsv").open("w", newline="", encoding="utf-8") as handle:
-        writer = csv.DictWriter(handle, fieldnames=columns, delimiter="\\t", extrasaction="ignore")
+        writer = csv.DictWriter(handle, fieldnames=columns, delimiter="\t", extrasaction="ignore")
         writer.writeheader()
         writer.writerows(records)
 
@@ -99,7 +99,7 @@ def main() -> None:
             audit["matrix_checks"].append({"file": filename, "status": "missing"})
             continue
         header = matrix_header(matrix_path)
-        header_ids = [item for item in header if re.fullmatch(r"GSM\\d+", item)]
+        header_ids = [item for item in header if re.fullmatch(r"GSM\d+", item)]
         matched = sorted(set(header_ids) & sample_ids)
         audit["matrix_checks"].append({
             "file": filename,
@@ -112,7 +112,7 @@ def main() -> None:
         })
 
     (out_dir / "GSE251911_metadata_audit.json").write_text(
-        json.dumps(audit, indent=2) + "\\n", encoding="utf-8"
+        json.dumps(audit, indent=2) + "\n", encoding="utf-8"
     )
     print(f"Parsed {len(records)} sample records.")
     print(f"Wrote {out_dir / 'GSE251911_sample_metadata.tsv'}")
