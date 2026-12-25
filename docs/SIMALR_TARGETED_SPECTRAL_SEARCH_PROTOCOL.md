@@ -125,3 +125,8 @@ Comet parameter references:
 Use the three widely used cRAP FASTA files archived by Gatto (2025), Zenodo record 15115102: GPM cRAP, Cambridge Centre for Proteomics cRAP, and MaxQuant contaminants. The record is CC BY 4.0. Download each file unchanged, record SHA-256 checksums, and deduplicate identical sequences when building the combined target FASTA.
 
 Source: https://doi.org/10.5281/zenodo.15115102
+
+
+### 6.2 Precursor charge range
+
+The four pilot MGF files contain precursor charge states up to 8+. Comet's documented default maximum precursor charge is 6, so the search explicitly sets min_precursor_charge = 1 and max_precursor_charge = 9 (the documented maximum allowed value) to avoid silently excluding the observed 7+ and 8+ spectra.
