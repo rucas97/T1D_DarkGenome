@@ -136,3 +136,27 @@ This is 52 sequences fewer than the 42,484 database sequences reported by the Ma
 A direct comparison of the four recovered mzIdentML files with the 2019_03 human FASTA identified 11 unique accession/sequence pairs that were absent or sequence-different. These included engineered/custom sequences (D27Kif5a, KIF5A_Isoform2, ShortKif5a, dCas9_mCherry_APEX2), bovine albumin, and human protein sequence/isoform differences (including FBN1, GAGE1/GAGE4, and TMPSD). The mzIdentML DBSequence records point to the original 2019 database file, so these entries were part of the recorded search database rather than merely annotations added after the search.
 
 This shows that the original database was not a strict human-only Swiss-Prot set, despite its filename. The 2019_03 archive alone cannot reproduce it. The 2019_02 archive is being checked as the closest earlier official release; the exact 20190409 FASTA remains unrecovered. Until the original FASTA or a fully reconciled equivalent is available, any custom SIMALR search using the 2019_03 set must be labelled a nearby-release reconstruction and include documented auxiliary/contaminant sequences.
+
+
+### 7.6 Closest prior-release database comparison: UniProt 2019_02
+
+The official 2019_02 Swiss-Prot-only archive was also recovered. Filtering its canonical and alternative-splice FASTA members to human sequences yielded:
+- 20,420 canonical human records;
+- 22,015 human alternative-splice records;
+- 42,435 combined sequence records;
+- archive size 1,423,072,023 bytes; archive SHA-256 4c2d7f6da0efd0b896c7410c1004e49936cdf5160864ef0fff118083972ff176;
+- filtered FASTA size 29,159,786 bytes; SHA-256 0778eada0104e91e9719b749dea2de367b7be16711e655084eef338789768380.
+
+This is 49 sequences fewer than the 42,484 sequences reported in the original mzIdentML SearchDatabase. It is the closest prior official release tested and is closer by count than 2019_03.
+
+Crucially, comparison of all DBSequence records in the four pilot mzIdentML files against the 2019_02 human FASTA found **zero human accession sequence mismatches**. All 4,168 DBSequence records were accounted for by the 2019_02 human FASTA except six unique auxiliary accession/sequence pairs:
+- D27Kif5a (1,037 aa);
+- KIF5A_Isoform2 (943 aa);
+- ShortKif5a (998 aa);
+- dCas9_mCherry_APEX2 (2,061 aa);
+- P02652-2 / APOA2_HUMAN (103 aa);
+- P02769 / ALBU_BOVIN (607 aa).
+
+These six sequences are present in the mzIdentML identification records but absent from the human-only 2019_02 FASTA. The original database therefore included at least some auxiliary/contaminant/construct sequences in addition to the human Swiss-Prot set. The 49-sequence total discrepancy is not fully explained; 43 further entries are not accounted for by the six auxiliary sequences observed in this four-file pilot.
+
+**Decision for the pilot search:** use the 2019_02 human FASTA as the closest prior-release human background, add the six MZID-observed auxiliary sequences and a versioned contaminant FASTA, and label the database as a reconstructed proxy. Do not call it the exact original 20190409 FASTA. The original FASTA or a complete list of its additional 49 sequences should still be requested from the study authors if exact reproduction is required.
