@@ -14,44 +14,57 @@ def sha256(path):
             h.update(block)
     return h.hexdigest()
 
-def write_params(path, database, precursor_ppm, fragment_tol, threads):
-    lines = [
-        "# Comet 2026.03 SIMALR non-specific HLA-II search",
-        f"database_name = {Path(database).resolve()}",
-        "decoy_search = 1",
-        "decoy_prefix = DECOY_",
-        f"num_threads = {threads}",
-        "peptide_mass_tolerance = " + str(precursor_ppm),
-        "peptide_mass_units = 2",
-        "mass_type_parent = 1",
-        "mass_type_fragment = 1",
-        "isotope_error = 0",
-        "search_enzyme_number = 0",
-        "search_enzyme2_number = 0",
-        "num_enzyme_termini = 2",
-        "allowed_missed_cleavage = 0",
-        "peptide_length_range = 8 25",
-        "digest_mass_range = 300 5000",
-        f"fragment_bin_tol = {fragment_tol}",
-        "fragment_bin_offset = 0.0",
-        "theoretical_fragment_ions = 0",
-        "variable_mod01 = 15.994915 M 0 3 -1 0 0 0.0",
-        "variable_mod02 = -17.026549 Q 0 1 0 2 0 0.0",
-        "max_variable_mods_in_peptide = 3",
-        "require_variable_mod = 0",
-        "equal_I_and_L = 1",
-        "num_results = 50",
-        "spectrum_batch_size = 15000",
-        "output_txtfile = 1",
-        "output_pepxmlfile = 1",
-        "output_percolatorfile = 1",
-        "sample_enzyme_number = 0",
-        "",
-        "[COMET_ENZYME_INFO]",
-        "0. Cut_everywhere 0 - -",
-        "",
-    ]
-    path.write_text("\n".join(lines), encoding="utf-8")
+def write_params(comet, path, database, precursor_ppm, fragment_tol, threads):
+    generated = subprocess.run([str(comet), "-p"], cwd=path.parent, capture_output=True, text=True)
+    default_path = path.parent / "comet.params.new"
+    if generated.returncode != 0 or not default_path.exists():
+        raise RuntimeError(f"Comet could not generate default parameters: {generated.stderr[-2000:]}")
+    updates = {
+        "database_name": str(Path(database).resolve()),
+        "decoy_search": "1",
+        "decoy_prefix": "DECOY_",
+        "num_threads": str(threads),
+        "peptide_mass_tolerance": str(precursor_ppm),
+        "peptide_mass_units": "2",
+        "mass_type_parent": "1",
+        "mass_type_fragment": "1",
+        "isotope_error": "0",
+        "search_enzyme_number": "0",
+        "search_enzyme2_number": "0",
+        "num_enzyme_termini": "2",
+        "allowed_missed_cleavage": "0",
+        "peptide_length_range": "8 25",
+        "digest_mass_range": "300 5000",
+        "fragment_bin_tol": str(fragment_tol),
+        "fragment_bin_offset": "0.0",
+        "theoretical_fragment_ions": "0",
+        "variable_mod01": "15.994915 M 0 3 -1 0 0 0.0",
+        "variable_mod02": "-17.026549 Q 0 1 0 2 0 0.0",
+        "max_variable_mods_in_peptide": "3",
+        "require_variable_mod": "0",
+        "equal_I_and_L": "1",
+        "num_results": "50",
+        "spectrum_batch_size": "15000",
+        "output_txtfile": "1",
+        "output_pepxmlfile": "1",
+        "output_percolatorfile": "1",
+        "sample_enzyme_number": "0",
+    }
+    lines = default_path.read_text(encoding="utf-8", errors="replace").splitlines()
+    found = set()
+    for index, line in enumerate(lines):
+        stripped = line.strip()
+        if not stripped or stripped.startswith("#") or "=" not in line:
+            continue
+        key = line.split("=", 1)[0].strip()
+        if key in updates:
+            lines[index] = f"{key} = {updates[key]}"
+            found.add(key)
+    for key, value in updates.items():
+        if key not in found:
+            lines.append(f"{key} = {value}")
+    path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    return generated.stdout[-2000:] + generated.stderr[-2000:]
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
@@ -88,7 +101,7 @@ def main():
         config_dir = args.outdir / config_name
         config_dir.mkdir(parents=True, exist_ok=True)
         params = config_dir / "comet.params"
-        write_params(params, database, precursor_ppm, fragment_tol, args.threads)
+        generated_params_log = write_params(comet, params, database, precursor_ppm, fragment_tol, args.threads)
         for mgf in mgf_files:
             local_mgf = config_dir / mgf.name
             shutil.copy2(mgf, local_mgf)
@@ -107,6 +120,7 @@ def main():
                 "fragment_bin_tolerance_da": fragment_tol,
                 "params_file": str(params),
                 "params_sha256": sha256(params),
+                "default_params_generation_log": generated_params_log,
                 "return_code": proc.returncode,
                 "log": str(log_path),
                 "outputs": [p.name for p in config_dir.glob(mgf.stem + "*") if p.is_file()],
