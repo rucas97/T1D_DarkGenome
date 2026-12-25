@@ -129,7 +129,6 @@ def massive_inventory(destination: Path):
             rel = f"{relative}/{name}".strip("/")
             if is_dir:
                 walk(name, rel)
-                ftp.cwd("..")
             else:
                 size = None
                 try:
