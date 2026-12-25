@@ -119,8 +119,18 @@ def main():
             mapping[row["target_id"]].append(row)
 
     pins = sorted(args.search_dir.rglob("*.pin"))
+    manifest_path = args.search_dir / "comet_run_manifest.json"
+    successful = None
+    if manifest_path.exists():
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        successful = {
+            (item["config"], Path(item["mgf"]).name)
+            for item in manifest.get("searches", [])
+            if item.get("return_code") == 0
+        }
+        pins = [pin for pin in pins if (pin.parent.name, pin.stem) in successful]
     if not pins:
-        raise SystemExit(f"No Comet PIN files found under {args.search_dir}")
+        raise SystemExit(f"No successful Comet PIN files found under {args.search_dir}")
 
     all_psms = []
     for pin in pins:
@@ -131,7 +141,7 @@ def main():
         by_config[row["config"]].append(row)
 
     all_candidate_hits = []
-    summary = {"pin_files": [str(x) for x in pins], "configs": {}}
+    summary = {"pin_files": [str(x) for x in pins], "successful_manifest_entries": len(successful) if successful is not None else None, "configs": {}}
     psm_output = []
     peptide_output = []
 
