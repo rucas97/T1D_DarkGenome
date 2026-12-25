@@ -2,7 +2,7 @@
 
 ## Status and scope
 
-A first sequence-level reanalysis was performed against the public supplementary workbooks for Nanaware et al., *The antigen presentation landscape of cytokine-stressed human pancreatic islets* (PMC12624573). The supplement package was recovered from the PMC Open Access S3 archive and passed the recovery script's file-integrity checks. The full automated extraction/comparison step has been added to `.github/workflows/simalr-public-reconstruction.yml`; its first end-to-end CI run is pending at the time of this report.
+A first sequence-level reanalysis was performed against the public supplementary workbooks for Nanaware et al., *The antigen presentation landscape of cytokine-stressed human pancreatic islets* (PMC12624573). The supplement package was recovered from the PMC Open Access S3 archive and passed the recovery script's file-integrity checks. The full automated extraction/comparison step has been added to `.github/workflows/simalr-public-reconstruction.yml`. Its first end-to-end CI run completed successfully; a subsequent parser correction was made after identifying that decimal points inside PTM mass shifts must not be mistaken for flanking-residue delimiters. The corrected workflow is being rerun.
 
 This is a comparison against **published identified-peptide tables**, not a re-search of raw mass-spectrometry spectra.
 
@@ -31,7 +31,7 @@ Supplementary Table 5 contains the islet-eluted peptide identifications:
 
 Additional independent supplement tables were also inspected:
 
-- Supplementary Table 7, islet immunopeptidome PTM list: 1,933 rows; 914 unique base sequences after removal of flanking-residue notation and parenthesized modification-mass annotations.
+- Supplementary Table 7, islet immunopeptidome PTM list: 2,015 parseable peptide rows; 951 unique base sequences after removal of flanking-residue notation and parenthesized modification-mass annotations. The parser treats decimal points inside mass-shift annotations (for example, +15.99) separately from the flanking-residue delimiters.
 - Supplementary Table 8, Figure 4A peptide list: 1,112 rows; 1,111 unique sequences.
 - Supplementary Table 8, HPAP eluted-peptide list: 583 rows; 553 unique sequences.
 
