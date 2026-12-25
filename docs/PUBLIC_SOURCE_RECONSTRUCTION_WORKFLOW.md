@@ -89,3 +89,10 @@ Before any biological conclusion:
 ## Current status
 
 No source sequence or MassIVE file has yet been downloaded or analysed by these scripts. The new scripts and tests are committed but remain unexecuted. No corrected ORF count, peptide match, detection, or non-detection is claimed.
+
+
+## 6. Automated code validation
+
+A GitHub Actions workflow was added at `.github/workflows/simalr-reconstruction-tests.yml`. Run **51856670419** completed successfully on 2026-12-26. The job ran the complete `python -m unittest discover -s tests -p "test_*.py" -v` suite using Python 3.11. All test steps completed successfully.
+
+This validates the tested parsing, ORF enumeration, candidate-window, peptide normalization/matching helper behavior under the synthetic unit tests. It does **not** validate data retrieval from GENCODE, NCBI, or MassIVE, and it does not constitute a biological result or an execution of the complete reconstruction against real project data.
