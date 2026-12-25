@@ -143,3 +143,13 @@ The four pilot mzIdentML files also specify a 63.998283 Da fragment neutral loss
 ### 6.4 MGF compatibility normalization
 
 The recovered MassIVE MGF files encode PEPMASS as precursor m/z only, without the optional precursor-intensity token. The Comet-specific normalizer adds a neutral placeholder intensity of 1.0 only where that token is absent, removes optional COM/INSTRUMENT/RTINSECONDS metadata, and preserves every TITLE, CHARGE, precursor m/z, and fragment m/z/intensity pair. It writes a per-file SHA-256 manifest. Original MGF files remain unchanged; normalized copies are used only for the Comet run. This is a parser-compatibility transformation, not a change to measured fragment peaks.
+
+
+### 6.5 Search-engine scaling note
+
+The pilot starts with a plain FASTA Comet search so the initial target-decoy configuration is transparent. Comet 2026.03 also supports peptide-index (PI) and fragment-ion-index (FI) searches; the release notes report substantial speed and memory improvements for both. If the no-enzyme FASTA pilot proves too slow for the complete MassIVE inventory, evaluate PI/FI as a separately validated implementation. The index must be built with the same enzyme, peptide-length, mass-range, and variable-modification settings as the search. In Comet 2026.03, index_search_type only controls index creation for a not-yet-existing .idx database; it does not turn a plain FASTA search into an indexed search. The -i option builds FI and -j builds PI.
+
+References:
+- https://uwpr.github.io/Comet/releases/release_202603.html
+- https://uwpr.github.io/Comet/parameters/parameters_202603/index_search_type.html
+- https://uwpr.github.io/Comet/notes/20241001_FI.html
