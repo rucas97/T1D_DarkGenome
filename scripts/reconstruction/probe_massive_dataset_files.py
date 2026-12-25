@@ -24,19 +24,31 @@ SAMPLES = [
 def resolve_usi(usi: str, timeout: int = 30) -> str:
     resolver = "https://dashboard.gnps2.org/downloadlink?" + urllib.parse.urlencode({"usi": usi})
     request = urllib.request.Request(resolver, headers={"User-Agent": "SIMALR-public-data-audit/1.0"})
-    with urllib.request.urlopen(request, timeout=timeout) as response:
-        body = response.read().decode("utf-8", "replace").strip()
-        final_url = response.geturl()
-    if body.startswith("http://") or body.startswith("https://"):
-        return body
-    if body.startswith("{"):
-        obj = json.loads(body)
-        for key in ("url", "download_url", "link"):
-            if isinstance(obj.get(key), str) and obj[key].startswith("http"):
-                return obj[key]
-    if final_url != resolver:
-        return final_url
-    raise ValueError(f"Could not resolve a direct download URL for USI: {usi}; response={body[:300]!r}")
+    try:
+        with urllib.request.urlopen(request, timeout=timeout) as response:
+            body = response.read().decode("utf-8", "replace").strip()
+            final_url = response.geturl()
+        if body.startswith("http://") or body.startswith("https://"):
+            return body
+        if body.startswith("{"):
+            obj = json.loads(body)
+            for key in ("url", "download_url", "link"):
+                if isinstance(obj.get(key), str) and obj[key].startswith("http"):
+                    return obj[key]
+        if final_url != resolver:
+            return final_url
+    except Exception as exc:
+        resolver_error = f"{type(exc).__name__}: {exc}"
+    else:
+        resolver_error = f"Unexpected resolver response: {body[:300]!r}"
+
+    # The GNPS2 documentation shows this stable direct proxy layout for USI files.
+    parts = usi.split(":", 2)
+    if len(parts) == 3 and parts[0] == "mzspec":
+        accession, relative_path = parts[1], parts[2]
+        direct_path = urllib.parse.quote(relative_path, safe="/")
+        return f"https://massiveproxy.gnps2.org/massiveproxy/{accession}/{direct_path}"
+    raise ValueError(f"Could not resolve a direct download URL for USI: {usi}; {resolver_error}")
 
 
 def stream_download(url: str, destination: Path, expected_size: int | None) -> dict:
