@@ -25,49 +25,18 @@ SAMPLES = [
 FTP_BASE_CACHE = {}
 
 def resolve_usi(usi: str, timeout: int = 30) -> str:
-    resolver = "https://dashboard.gnps2.org/downloadlink?" + urllib.parse.urlencode({"usi": usi})
-    request = urllib.request.Request(resolver, headers={"User-Agent": "SIMALR-public-data-audit/1.0"})
-    try:
-        with urllib.request.urlopen(request, timeout=timeout) as response:
-            body = response.read().decode("utf-8", "replace").strip()
-            final_url = response.geturl()
-        if body.startswith("http://") or body.startswith("https://"):
-            return body
-        if body.startswith("{"):
-            obj = json.loads(body)
-            for key in ("url", "download_url", "link"):
-                if isinstance(obj.get(key), str) and obj[key].startswith("http"):
-                    return obj[key]
-        if final_url != resolver:
-            return final_url
-    except Exception:
-        pass
-
-    # Fall back to the MassIVE FTP path exposed by its PROXI dataset metadata.
     parts = usi.split(":", 2)
     if len(parts) != 3 or parts[0] != "mzspec":
         raise ValueError(f"Unrecognized USI: {usi}")
     accession, relative_path = parts[1], parts[2]
-    if accession not in FTP_BASE_CACHE:
-        metadata_url = f"https://massive.ucsd.edu/ProteoSAFe/proxi/v0.1/datasets/{accession}"
-        metadata_request = urllib.request.Request(
-            metadata_url, headers={"User-Agent": "SIMALR-public-data-audit/1.0"}
-        )
-        try:
-            with urllib.request.urlopen(metadata_request, timeout=timeout) as response:
-                metadata = json.loads(response.read().decode("utf-8"))
-            links = metadata.get("datasetLink", {}).get("value", [])
-            if isinstance(links, str):
-                links = [links]
-            ftp_links = [x for x in links if isinstance(x, str) and x.startswith("ftp://")]
-            if not ftp_links:
-                raise ValueError("PROXI metadata did not provide an FTP dataset link")
-            base = ftp_links[0].replace("massive.ucsd.edu", "massive-ftp.ucsd.edu")
-        except Exception:
-            base = f"ftp://massive-ftp.ucsd.edu/v01/{accession}"
-        FTP_BASE_CACHE[accession] = base.rstrip("/")
-    encoded_path = urllib.parse.quote(relative_path, safe="/")
-    return FTP_BASE_CACHE[accession] + "/" + encoded_path
+
+    # Direct ProteoSAFe file URLs are returned by the GNPS2 resolver for this
+    # accession and were verified against successful downloads in the probe.
+    direct_query = urllib.parse.urlencode({
+        "forceDownload": "true",
+        "file": f"f.{accession}/{relative_path}",
+    })
+    return f"https://massive.ucsd.edu/ProteoSAFe/DownloadResultFile?{direct_query}"
 
 def stream_download(url: str, destination: Path, expected_size: int | None) -> dict:
     digest = hashlib.sha256()
