@@ -9,6 +9,7 @@ downloaded by this script. All failures are recorded in JSON.
 import argparse
 import hashlib
 import json
+import subprocess
 import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
@@ -20,6 +21,8 @@ SAMPLES = [
     "20201202_Lumos_Stern_Islet_Set1_blank_1",
 ]
 
+
+FTP_BASE_CACHE = {}
 
 def resolve_usi(usi: str, timeout: int = 30) -> str:
     resolver = "https://dashboard.gnps2.org/downloadlink?" + urllib.parse.urlencode({"usi": usi})
@@ -37,56 +40,90 @@ def resolve_usi(usi: str, timeout: int = 30) -> str:
                     return obj[key]
         if final_url != resolver:
             return final_url
-    except Exception as exc:
-        resolver_error = f"{type(exc).__name__}: {exc}"
-    else:
-        resolver_error = f"Unexpected resolver response: {body[:300]!r}"
+    except Exception:
+        pass
 
-    # The GNPS2 documentation shows this stable direct proxy layout for USI files.
+    # Fall back to the MassIVE FTP path exposed by its PROXI dataset metadata.
     parts = usi.split(":", 2)
-    if len(parts) == 3 and parts[0] == "mzspec":
-        accession, relative_path = parts[1], parts[2]
-        direct_path = urllib.parse.quote(relative_path, safe="/")
-        return f"https://massiveproxy.gnps2.org/massiveproxy/{accession}/{direct_path}"
-    raise ValueError(f"Could not resolve a direct download URL for USI: {usi}; {resolver_error}")
-
+    if len(parts) != 3 or parts[0] != "mzspec":
+        raise ValueError(f"Unrecognized USI: {usi}")
+    accession, relative_path = parts[1], parts[2]
+    if accession not in FTP_BASE_CACHE:
+        metadata_url = f"https://massive.ucsd.edu/ProteoSAFe/proxi/v0.1/datasets/{accession}"
+        metadata_request = urllib.request.Request(
+            metadata_url, headers={"User-Agent": "SIMALR-public-data-audit/1.0"}
+        )
+        try:
+            with urllib.request.urlopen(metadata_request, timeout=timeout) as response:
+                metadata = json.loads(response.read().decode("utf-8"))
+            links = metadata.get("datasetLink", {}).get("value", [])
+            if isinstance(links, str):
+                links = [links]
+            ftp_links = [x for x in links if isinstance(x, str) and x.startswith("ftp://")]
+            if not ftp_links:
+                raise ValueError("PROXI metadata did not provide an FTP dataset link")
+            base = ftp_links[0].replace("massive.ucsd.edu", "massive-ftp.ucsd.edu")
+        except Exception:
+            base = f"ftp://massive-ftp.ucsd.edu/v01/{accession}"
+        FTP_BASE_CACHE[accession] = base.rstrip("/")
+    encoded_path = urllib.parse.quote(relative_path, safe="/")
+    return FTP_BASE_CACHE[accession] + "/" + encoded_path
 
 def stream_download(url: str, destination: Path, expected_size: int | None) -> dict:
-    request = urllib.request.Request(url, headers={"User-Agent": "SIMALR-public-data-audit/1.0"})
     digest = hashlib.sha256()
-    total = 0
     destination.parent.mkdir(parents=True, exist_ok=True)
     temporary = destination.with_suffix(destination.suffix + ".part")
-    try:
-        with urllib.request.urlopen(request, timeout=120) as response, temporary.open("wb") as out:
-            status = response.status
-            final_url = response.geturl()
-            content_type = response.headers.get("Content-Type")
-            content_length = response.headers.get("Content-Length")
-            while True:
-                chunk = response.read(1024 * 1024)
-                if not chunk:
-                    break
-                out.write(chunk)
-                digest.update(chunk)
-                total += len(chunk)
-        temporary.replace(destination)
-        return {
-            "status": "downloaded",
-            "http_status": status,
-            "final_url": final_url,
-            "content_type": content_type,
-            "content_length_header": content_length,
-            "bytes_downloaded": total,
-            "expected_bytes": expected_size,
-            "size_matches_inventory": expected_size is None or total == expected_size,
-            "sha256": digest.hexdigest(),
-            "path": str(destination),
-        }
-    except Exception:
-        temporary.unlink(missing_ok=True)
-        raise
-
+    if url.startswith("ftp://"):
+        command = [
+            "curl", "--silent", "--show-error", "--fail",
+            "--ssl-reqd", "--ftp-pasv", "--insecure",
+            "--connect-timeout", "30", "--max-time", "180",
+            "--output", str(temporary), url,
+        ]
+        proc = subprocess.run(command, capture_output=True, text=True)
+        if proc.returncode != 0:
+            temporary.unlink(missing_ok=True)
+            raise RuntimeError(f"MassIVE FTPS download failed ({proc.returncode}): {proc.stderr[-1000:]}")
+        protocol = "FTP over TLS"
+        final_url = url
+        content_type = None
+        content_length = None
+        status = "transfer-complete"
+    else:
+        request = urllib.request.Request(url, headers={"User-Agent": "SIMALR-public-data-audit/1.0"})
+        try:
+            with urllib.request.urlopen(request, timeout=120) as response, temporary.open("wb") as out:
+                status = response.status
+                final_url = response.geturl()
+                content_type = response.headers.get("Content-Type")
+                content_length = response.headers.get("Content-Length")
+                while True:
+                    chunk = response.read(1024 * 1024)
+                    if not chunk:
+                        break
+                    out.write(chunk)
+        except Exception:
+            temporary.unlink(missing_ok=True)
+            raise
+        protocol = "HTTP"
+    total = temporary.stat().st_size
+    with temporary.open("rb") as handle:
+        for chunk in iter(lambda: handle.read(1024 * 1024), b""):
+            digest.update(chunk)
+    temporary.replace(destination)
+    return {
+        "status": "downloaded",
+        "protocol": protocol,
+        "http_status": status,
+        "final_url": final_url,
+        "content_type": content_type,
+        "content_length_header": content_length,
+        "bytes_downloaded": total,
+        "expected_bytes": expected_size,
+        "size_matches_inventory": expected_size is None or total == expected_size,
+        "sha256": digest.hexdigest(),
+        "path": str(destination),
+    }
 
 def parse_mgf(path: Path) -> dict:
     begins = ends = 0
@@ -135,16 +172,29 @@ def parse_mzid(path: Path) -> dict:
 
 
 def probe_raw_range(url: str) -> dict:
+    if url.startswith("ftp://"):
+        command = [
+            "curl", "--silent", "--show-error", "--fail", "--head",
+            "--ssl-reqd", "--ftp-pasv", "--insecure",
+            "--connect-timeout", "30", "--max-time", "60", url,
+        ]
+        proc = subprocess.run(command, capture_output=True, text=True)
+        return {
+            "probe_type": "FTP metadata/HEAD",
+            "succeeded": proc.returncode == 0,
+            "return_code": proc.returncode,
+            "response": proc.stdout[-2000:],
+            "error": proc.stderr[-1000:] if proc.returncode else None,
+            "range_honored": False,
+        }
     request = urllib.request.Request(
         url,
-        headers={
-            "User-Agent": "SIMALR-public-data-audit/1.0",
-            "Range": "bytes=0-4095",
-        },
+        headers={"User-Agent": "SIMALR-public-data-audit/1.0", "Range": "bytes=0-4095"},
     )
     with urllib.request.urlopen(request, timeout=30) as response:
         sample = response.read(4096)
         return {
+            "probe_type": "HTTP byte range",
             "http_status": response.status,
             "content_range": response.headers.get("Content-Range"),
             "accept_ranges": response.headers.get("Accept-Ranges"),
@@ -152,8 +202,8 @@ def probe_raw_range(url: str) -> dict:
             "bytes_read": len(sample),
             "sha256_first_4k": hashlib.sha256(sample).hexdigest(),
             "range_honored": response.status == 206,
+            "succeeded": response.status in (200, 206),
         }
-
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
@@ -219,7 +269,7 @@ def main():
         "requested_downloads": len(targets),
         "downloaded_files": sum(v.get("status") == "downloaded" for v in report["downloads"].values()),
         "failed_downloads": len(report["errors"]),
-        "raw_range_probe_succeeded": bool(report.get("raw_range_probe", {}).get("range_honored")),
+        "raw_file_probe_succeeded": bool(report.get("raw_range_probe", {}).get("succeeded")),
     }
     output_path = args.outdir / "MSV000093843_download_probe_report.json"
     output_path.write_text(json.dumps(report, indent=2), encoding="utf-8")
