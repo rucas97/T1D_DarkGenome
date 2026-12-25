@@ -14,7 +14,7 @@ AA = set("ACDEFGHIKLMNPQRSTVWY")
 
 
 def normalize_peptide(value):
-    text = re.sub(r"\\[[^\\]]*\\]|\\([^)]*\\)", "", str(value).strip().upper())
+    text = re.sub(r"\[[^\]]*\]|\([^)]*\)", "", str(value).strip().upper())
     text = re.sub(r"[^A-Z]", "", text)
     return text if text and set(text) <= AA else ""
 
@@ -42,7 +42,7 @@ def main():
     p.add_argument("--candidates", type=Path, required=True)
     p.add_argument("--candidate-column", default="peptide")
     p.add_argument("--output-prefix", type=Path, required=True)
-    p.add_argument("--delimiter", default="\\t")
+    p.add_argument("--delimiter", default="\t")
     p.add_argument("--core-length", type=int, default=9)
     a = p.parse_args()
     observed = sorted(set(x for x in read_column(a.observed, a.observed_column, a.delimiter) if x))
@@ -70,7 +70,7 @@ def main():
     def write(suffix, header, rows):
         with (a.output_prefix.parent / (a.output_prefix.name + suffix)).open(
                 "w", newline="", encoding="utf-8") as f:
-            w = csv.writer(f, delimiter="\\t")
+            w = csv.writer(f, delimiter="\t")
             w.writerow(header)
             w.writerows(rows)
     write("_exact_full_sequence.tsv", ["peptide"], [(x,) for x in exact])
