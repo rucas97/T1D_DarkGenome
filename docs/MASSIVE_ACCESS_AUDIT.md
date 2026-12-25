@@ -94,3 +94,27 @@ The controlled MGF download establishes that at least one islet HLA-DR MS/MS pea
 The GNPS2 download-link endpoint intermittently returned HTTP 429. The repository's direct MassIVE/ProteoSAFe download route succeeded for the files above. Additional targeted downloads should use the verified direct route with checksums and limited scope.
 
 No SIMALR-specific spectra search has been run yet. The MGF file is now a viable input for a controlled re-search, but the DR mzIdentML, remaining HLA-II MGF files, second-set replicates, and matched controls should be recovered before drawing any dataset-level conclusion.
+
+
+### 7.4 Expanded islet HLA-II Set 1 pilot
+
+A second automated run recovered all nine requested files (the parameter XML plus MGF and mzIdentML pairs for DR, DQ, DP, and the blank control). Every downloaded file matched the GNPS2 inventory byte size. The four MGF files contain valid, balanced ion blocks:
+
+| Fraction | MGF spectra | mzIdentML spectrum-identification results | mzIdentML PSM items | Unique peptide sequences |
+|---|---:|---:|---:|---:|
+| Islet HLA-DR | 1,393 | 1,393 | 1,445 | 1,095 |
+| Islet HLA-DQ | 995 | 995 | 1,110 | 797 |
+| Islet HLA-DP | 1,108 | 1,108 | 1,173 | 885 |
+| Islet blank | 917 | 917 | 997 | 792 |
+| **Total** | **4,413** | **4,413** | **4,725** | — |
+
+All four mzIdentML files independently report the same 42,484-sequence human Swiss-Prot database, Mascot in Proteome Discoverer 2.1.1.21, Scaffold 5.2.2, non-specific cleavage, ±5 ppm precursor tolerance, ±0.025 Da fragment tolerance, N-terminal pyroglutamate, and methionine oxidation.
+
+A sequence-level comparison was performed against the peptide sequences recorded in each of these four mzIdentML files. For both the GENCODE v46 and RefSeq candidate sets, the comparison found:
+- zero exact full-sequence overlaps;
+- zero I/L-equivalent full-sequence overlaps;
+- zero exact 9-mer-core overlaps.
+
+This is a reproducible negative comparison against the peptides assigned by the original Swiss-Prot-only search. It does not test whether unassigned spectra could represent SIMALR products, because SIMALR ORFs were not present in the recorded search database.
+
+The four MGF files are now a validated, small pilot set for a custom target-decoy search: three islet HLA-II fractions plus the matched blank. The next search must use the full human background database, candidate SIMALR ORFs, matched background lncRNA ORFs, contaminants, and decoys. The original-era Swiss-Prot FASTA recovery remains unresolved; the MZID database sequence count (42,484) is pinned for that recovery task.
