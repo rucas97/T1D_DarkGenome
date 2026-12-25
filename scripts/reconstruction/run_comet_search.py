@@ -45,6 +45,7 @@ def write_params(comet, path, database, precursor_ppm, fragment_tol, threads):
         "require_variable_mod": "0",
         "equal_I_and_L": "1",
         "num_results": "50",
+        "num_output_lines": "50",
         "spectrum_batch_size": "15000",
         "output_txtfile": "1",
         "output_pepxmlfile": "1",
