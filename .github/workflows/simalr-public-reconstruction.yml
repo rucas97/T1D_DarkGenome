@@ -1,0 +1,71 @@
+name: SIMALR public-source reconstruction
+
+on:
+  push:
+    branches:
+      - simalr-revision-2027
+    paths:
+      - ".github/workflows/simalr-public-reconstruction.yml"
+      - "scripts/reconstruction/recover_simalr_references.py"
+      - "scripts/reconstruction/transcript_sense_orf_finder.py"
+      - "scripts/reconstruction/build_candidate_peptides.py"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  recover-and-reconstruct:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Check out revision branch
+        uses: actions/checkout@v4
+        with:
+          ref: simalr-revision-2027
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Recover pinned public transcript references
+        run: |
+          python scripts/reconstruction/recover_simalr_references.py \
+            --outdir data/reference/simalr_recovery --skip-massive
+
+      - name: Enumerate GENCODE v46 transcript-sense ORFs
+        run: |
+          python scripts/reconstruction/transcript_sense_orf_finder.py \
+            --fasta data/reference/simalr_recovery/SIMALR_GENCODE_v46.fa \
+            --output results/orfs/SIMALR_GENCODE_v46_transcript_sense.tsv \
+            --min-aa 8
+
+      - name: Enumerate RefSeq transcript-sense ORFs
+        run: |
+          python scripts/reconstruction/transcript_sense_orf_finder.py \
+            --fasta data/reference/simalr_recovery/NR_149097.1.fasta \
+            --output results/orfs/SIMALR_RefSeq_NR_149097.1_transcript_sense.tsv \
+            --min-aa 8
+
+      - name: Build 8–15mer candidate peptide windows
+        run: |
+          python scripts/reconstruction/build_candidate_peptides.py \
+            --orfs results/orfs/SIMALR_GENCODE_v46_transcript_sense.tsv \
+            --output results/immunopeptidomics/SIMALR_GENCODE_v46_8_15mers.tsv \
+            --min-length 8 --max-length 15
+          python scripts/reconstruction/build_candidate_peptides.py \
+            --orfs results/orfs/SIMALR_RefSeq_NR_149097.1_transcript_sense.tsv \
+            --output results/immunopeptidomics/SIMALR_RefSeq_NR_149097.1_8_15mers.tsv \
+            --min-length 8 --max-length 15
+
+      - name: Upload reproducible inputs and outputs
+        uses: actions/upload-artifact@v4
+        with:
+          name: simalr-public-reconstruction-${{ github.run_id }}
+          path: |
+            data/reference/simalr_recovery/
+            results/orfs/
+            results/immunopeptidomics/
+          if-no-files-found: error
+          retention-days: 30
