@@ -31,7 +31,7 @@ Supplementary Table 5 contains the islet-eluted peptide identifications:
 
 Additional independent supplement tables were also inspected:
 
-- Supplementary Table 7, islet immunopeptidome PTM list: 2,015 parseable peptide rows; 951 unique base sequences after removal of flanking-residue notation and parenthesized modification-mass annotations. The parser treats decimal points inside mass-shift annotations (for example, +15.99) separately from the flanking-residue delimiters.
+- Supplementary Table 7, islet immunopeptidome PTM list: 2,015 parseable peptide rows; 948 unique base sequences after removal of flanking-residue notation and parenthesized modification-mass annotations. The parser treats decimal points inside mass-shift annotations (for example, +15.99) separately from the flanking-residue delimiters.
 - Supplementary Table 8, Figure 4A peptide list: 1,112 rows; 1,111 unique sequences.
 - Supplementary Table 8, HPAP eluted-peptide list: 583 rows; 553 unique sequences.
 
