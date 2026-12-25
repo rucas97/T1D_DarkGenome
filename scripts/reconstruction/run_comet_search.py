@@ -29,6 +29,7 @@ def write_params(comet, path, database, precursor_ppm, fragment_tol, threads):
         "peptide_mass_units": "2",
         "mass_type_parent": "1",
         "mass_type_fragment": "1",
+        "precursor_tolerance_type": "0",
         "isotope_error": "0",
         "min_precursor_charge": "2",
         "max_precursor_charge": "9",
@@ -41,8 +42,8 @@ def write_params(comet, path, database, precursor_ppm, fragment_tol, threads):
         "fragment_bin_tol": str(fragment_tol),
         "fragment_bin_offset": "0.0",
         "theoretical_fragment_ions": "0",
-        "variable_mod01": "15.994915 M 0 3 -1 0 0 0.0",
-        "variable_mod02": "-17.026549 Q 0 1 0 2 0 0.0",
+        "variable_mod01": "15.994915 M 0 3 -1 0 0 63.998283",
+        "variable_mod02": "-17.026548 Q 0 1 0 2 0 0.0",
         "max_variable_mods_in_peptide": "3",
         "require_variable_mod": "0",
         "equal_I_and_L": "1",
@@ -53,6 +54,7 @@ def write_params(comet, path, database, precursor_ppm, fragment_tol, threads):
         "output_pepxmlfile": "1",
         "output_percolatorfile": "1",
         "sample_enzyme_number": "0",
+        "add_C_cysteine": "0.0",
     }
     lines = default_path.read_text(encoding="utf-8", errors="replace").splitlines()
     found = set()
