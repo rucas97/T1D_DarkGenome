@@ -118,3 +118,10 @@ Comet parameter references:
 - Variable modifications: https://uwpr.github.io/Comet/parameters/parameters_202603/variable_modXX.html
 - Search enzyme: https://uwpr.github.io/Comet/parameters/parameters_202402/search_enzyme_number.html
 - Peptide length range: https://uwpr.github.io/Comet/parameters/parameters_202402/peptide_length_range.html
+
+
+### 5.1 Contaminant reference
+
+Use the three widely used cRAP FASTA files archived by Gatto (2025), Zenodo record 15115102: GPM cRAP, Cambridge Centre for Proteomics cRAP, and MaxQuant contaminants. The record is CC BY 4.0. Download each file unchanged, record SHA-256 checksums, and deduplicate identical sequences when building the combined target FASTA.
+
+Source: https://doi.org/10.5281/zenodo.15115102
