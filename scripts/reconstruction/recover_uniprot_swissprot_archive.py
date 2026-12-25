@@ -16,7 +16,7 @@ import subprocess
 import tarfile
 from pathlib import Path
 
-URL = "https://ftp.uniprot.org/pub/databases/uniprot/previous_releases/release-2019_03/knowledgebase/uniprot_sprot-only2019_03.tar.gz"
+BASE_URL = "https://ftp.uniprot.org/pub/databases/uniprot/previous_releases"
 TARGET_COUNT = 42484
 
 
@@ -52,18 +52,20 @@ def read_human_fasta(stream):
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--outdir", type=Path, required=True)
-    p.add_argument("--workdir", type=Path, default=Path("/tmp/uniprot-sprot-2019-03"))
+    p.add_argument("--workdir", type=Path, default=Path("/tmp/uniprot-sprot-archive"))
+    p.add_argument("--release", default="2019_03", choices=["2019_02", "2019_03", "2019_04"])
     a = p.parse_args()
     a.outdir.mkdir(parents=True, exist_ok=True)
     a.workdir.mkdir(parents=True, exist_ok=True)
-    report = {"url": URL, "target_sequence_count_from_mzid": TARGET_COUNT, "status": "unresolved"}
-    archive = a.workdir / "uniprot_sprot-only2019_03.tar.gz"
+    url = f"{BASE_URL}/release-{a.release}/knowledgebase/uniprot_sprot-only{a.release}.tar.gz"
+    report = {"url": url, "release": a.release, "target_sequence_count_from_mzid": TARGET_COUNT, "status": "unresolved"}
+    archive = a.workdir / f"uniprot_sprot-only{a.release}.tar.gz"
     try:
         proc = subprocess.run([
             "curl", "--fail", "--location", "--silent", "--show-error",
             "--retry", "5", "--retry-delay", "5", "--retry-all-errors",
             "--connect-timeout", "30", "--max-time", "1800",
-            "--output", str(archive), URL,
+            "--output", str(archive), url,
         ], capture_output=True, text=True)
         if proc.returncode != 0:
             raise RuntimeError(f"curl failed ({proc.returncode}): {proc.stderr[-2000:]}")
@@ -105,7 +107,7 @@ def main():
             if key not in seen:
                 seen.add(key)
                 unique.append((header, seq))
-        fasta = a.outdir / "SwissProt_Human_2019_03_canonical_plus_isoforms.fasta"
+        fasta = a.outdir / f"SwissProt_Human_{a.release}_canonical_plus_isoforms.fasta"
         with fasta.open("w", encoding="utf-8") as out:
             for header, seq in unique:
                 out.write(header + "\n")
