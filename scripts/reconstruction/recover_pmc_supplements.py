@@ -91,6 +91,11 @@ def main() -> int:
             url = item if isinstance(item, str) else item.get("url", "")
             if not url:
                 continue
+            parsed = urllib.parse.urlparse(url)
+            if parsed.scheme == "s3":
+                url = f"https://{parsed.netloc}.s3.amazonaws.com{parsed.path}"
+                if parsed.query:
+                    url += f"?{parsed.query}"
             name = Path(urllib.parse.urlparse(url).path).name
             if name not in missing:
                 continue
