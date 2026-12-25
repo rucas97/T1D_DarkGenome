@@ -1,14 +1,19 @@
 #!/usr/bin/env python3
-"""Download public GEO inputs and accession metadata for the SIMALR audit.
+"""Download public GEO inputs for the SIMALR reconstruction.
 
-This script downloads submitter-provided supplementary files and SOFT metadata.
-It does not normalize, filter, or analyze expression data.
+Downloads submitter count matrices for GSE251911 and compressed family SOFT
+records for the primary series plus two possible contextual resources. Every
+download is staged to a temporary file and recorded with size and SHA-256.
+This script does not analyze expression data or infer donor pairing.
 """
 from __future__ import annotations
 
 import argparse
+import gzip
 import hashlib
 import json
+import time
+import urllib.error
 import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
@@ -21,33 +26,71 @@ ACCESSIONS = {
             "GSE251911_CYT_RNA-seq_Raw_Count_Matrix.txt.gz",
             "GSE251911_ERS_RNA-seq_Raw_Count_Matrix.txt.gz",
         ],
+        "purpose": "primary bulk-islet cytokine and ER-stress RNA-seq",
     },
     "GSE235683": {
         "bucket": "GSE235nnn",
-        "files": [],  # Retrieve supplementary file listing/metadata first; do not guess filename.
+        "files": [],
+        "purpose": "separate EndoC-betaH1 cytokine study; metadata only pending file audit",
+    },
+    "GSE251730": {
+        "bucket": "GSE251nnn",
+        "files": [],
+        "purpose": "separate single-cell human-islet cytokine study; metadata only",
     },
 }
 
+
 def sha256(path: Path) -> str:
-    h = hashlib.sha256()
+    digest = hashlib.sha256()
     with path.open("rb") as stream:
         for chunk in iter(lambda: stream.read(1024 * 1024), b""):
-            h.update(chunk)
-    return h.hexdigest()
+            digest.update(chunk)
+    return digest.hexdigest()
 
-def download(url: str, dest: Path) -> None:
+
+def download(url: str, dest: Path, retries: int = 3) -> None:
+    """Download atomically; retain no partial destination after a failed transfer."""
     dest.parent.mkdir(parents=True, exist_ok=True)
-    request = urllib.request.Request(url, headers={"User-Agent": "SIMALR-reconstruction/1.0"})
-    with urllib.request.urlopen(request, timeout=120) as response, dest.open("wb") as out:
-        while True:
-            chunk = response.read(1024 * 1024)
-            if not chunk:
-                break
-            out.write(chunk)
+    temporary = dest.with_name(dest.name + ".part")
+    request = urllib.request.Request(
+        url, headers={"User-Agent": "SIMALR-reconstruction/1.1 (research data audit)"}
+    )
+    last_error: Exception | None = None
+    for attempt in range(retries):
+        try:
+            with urllib.request.urlopen(request, timeout=180) as response:
+                with temporary.open("wb") as output:
+                    while True:
+                        chunk = response.read(1024 * 1024)
+                        if not chunk:
+                            break
+                        output.write(chunk)
+            if temporary.stat().st_size == 0:
+                raise IOError(f"Empty response for {url}")
+            temporary.replace(dest)
+            return
+        except (OSError, urllib.error.URLError) as exc:
+            last_error = exc
+            temporary.unlink(missing_ok=True)
+            if attempt + 1 < retries:
+                time.sleep(2 ** attempt)
+    raise RuntimeError(f"Failed to download {url}: {last_error}") from last_error
+
+
+def verify_gzip(path: Path) -> None:
+    with gzip.open(path, "rb") as stream:
+        stream.read(1)
+
 
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--out", default="data/public")
+    parser.add_argument(
+        "--include-contextual-series",
+        action="store_true",
+        help="Also retrieve GSE235683 and GSE251730 SOFT metadata (no expression matrices).",
+    )
     args = parser.parse_args()
     root = Path(args.out)
     manifest = {
@@ -55,20 +98,29 @@ def main() -> None:
         "source": "NCBI GEO FTP",
         "files": [],
         "notes": [
-            "Supplementary count matrices are submitter-provided files.",
-            "Sample metadata must be reconciled against the SOFT family record and sample-level GEO records.",
-            "No expression analysis is performed by this script.",
+            "Count matrices are submitter-provided raw count tables.",
+            "SOFT records preserve GEO sample-level metadata for explicit reconciliation.",
+            "Donor pairing must be established from sample metadata and matrix headers; it is not inferred here.",
+            "No normalization, filtering, differential expression, or biological analysis is performed.",
         ],
     }
 
-    for accession, info in ACCESSIONS.items():
+    selected = ["GSE251911"]
+    if args.include_contextual_series:
+        selected.extend(["GSE235683", "GSE251730"])
+
+    for accession in selected:
+        info = ACCESSIONS[accession]
         series_dir = root / accession
-        soft_url = f"https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc={accession}&targ=self&form=soft"
-        soft_path = series_dir / f"{accession}_family.soft"
+        soft_name = f"{accession}_family.soft.gz"
+        soft_url = f"{BASE}/{info['bucket']}/{accession}/soft/{soft_name}"
+        soft_path = series_dir / soft_name
         download(soft_url, soft_path)
+        verify_gzip(soft_path)
         manifest["files"].append({
             "accession": accession,
-            "kind": "SOFT metadata",
+            "purpose": info["purpose"],
+            "kind": "GEO family SOFT metadata",
             "url": soft_url,
             "path": str(soft_path),
             "bytes": soft_path.stat().st_size,
@@ -79,8 +131,10 @@ def main() -> None:
             url = f"{BASE}/{info['bucket']}/{accession}/suppl/{filename}"
             dest = series_dir / filename
             download(url, dest)
+            verify_gzip(dest)
             manifest["files"].append({
                 "accession": accession,
+                "purpose": info["purpose"],
                 "kind": "submitter supplementary count matrix",
                 "url": url,
                 "path": str(dest),
@@ -90,9 +144,11 @@ def main() -> None:
 
     root.mkdir(parents=True, exist_ok=True)
     manifest_path = root / "download_manifest.json"
-    manifest_path.write_text(json.dumps(manifest, indent=2), encoding="utf-8")
+    manifest_path.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
     print(f"Wrote {manifest_path}")
-    print(f"Downloaded {len(manifest['files'])} files; verify the manifest before analysis.")
+    print(f"Downloaded and gzip-verified {len(manifest['files'])} files.")
+    print("Next: run audit_geo_metadata.py; do not proceed to DE until pairing is resolved.")
+
 
 if __name__ == "__main__":
     main()
