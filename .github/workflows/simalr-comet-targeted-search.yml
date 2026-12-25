@@ -10,6 +10,7 @@ on:
       - "scripts/reconstruction/run_comet_search.py"
       - "scripts/reconstruction/score_comet_pin.py"
       - "scripts/reconstruction/normalize_mgf_for_comet.py"
+      - "scripts/reconstruction/compare_mzid_peptides.py"
   workflow_dispatch:
 
 permissions:
@@ -49,6 +50,13 @@ jobs:
           path: artifacts/reference
           run-id: 51861095869
           github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Compare original MZID pass-threshold peptides with SIMALR candidates
+        run: |
+          python scripts/reconstruction/compare_mzid_peptides.py \
+            --mzid-dir artifacts/massive/massive_inventory/probe/files/library \
+            --candidate-peptides artifacts/reference/results/immunopeptidomics/SIMALR_GENCODE_v46_8_15mers.tsv \
+            --outdir results/mzid_simalr_comparison
 
       - name: Download Comet 2026.03.0
         run: |
@@ -123,6 +131,7 @@ jobs:
             data/reference/comet_database/
             data/reference/cRAP/
             artifacts/comet_mgf/
+            results/mzid_simalr_comparison/
             results/comet_simalr_pilot/
             tools/comet.sha256
           if-no-files-found: warn
