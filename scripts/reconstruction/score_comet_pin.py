@@ -67,8 +67,10 @@ def read_pin(path):
                 continue
             peptide = peptide_sequence(get_value(row, "Peptide"))
             proteins = proteins_from_field(get_value(row, "Proteins"))
+            spectrum_key = spec_id.rsplit("_", 1)[0] if "_" in spec_id and spec_id.rsplit("_", 1)[1].isdigit() else spec_id
             rows.append({
                 "spec_id": spec_id,
+                "spectrum_key": spectrum_key,
                 "label": -1 if label < 0 else 1,
                 "score": score,
                 "peptide": peptide,
@@ -84,7 +86,7 @@ def read_pin(path):
 def top_per_spectrum(rows):
     best = {}
     for row in rows:
-        key = (row["sample"], row["spec_id"])
+        key = (row["sample"], row["spectrum_key"])
         old = best.get(key)
         if old is None or row["score"] > old["score"] or (row["score"] == old["score"] and row["label"] == -1):
             best[key] = row
@@ -166,6 +168,7 @@ def main():
                 "config": config,
                 "sample": row["sample"],
                 "spec_id": row["spec_id"],
+                "spectrum_key": row["spectrum_key"],
                 "label": row["label"],
                 "xcorr": row["score"],
                 "psm_q_value": row["q_value"],
@@ -223,7 +226,7 @@ def main():
             writer.writeheader()
             writer.writerows(rows)
 
-    psm_fields = ["config","sample","spec_id","label","xcorr","psm_q_value","peptide","peptide_q_value","proteins","categories","original_ids"]
+    psm_fields = ["config","sample","spec_id","spectrum_key","label","xcorr","psm_q_value","peptide","peptide_q_value","proteins","categories","original_ids"]
     candidate_fields = psm_fields + ["candidate_orfs","candidate_unique_to_simalr","passes_psm_1pct_fdr","passes_peptide_1pct_fdr"]
     peptide_fields = ["config","peptide","label","best_xcorr","q_value","sample","proteins"]
     write_tsv(args.outdir / "comet_psm_qvalues.tsv", psm_output, psm_fields)
