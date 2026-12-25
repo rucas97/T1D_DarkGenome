@@ -91,14 +91,14 @@ def parse_dat(path):
 def main():
     p=argparse.ArgumentParser(description=__doc__); p.add_argument("--outdir",type=Path,required=True); a=p.parse_args()
     a.outdir.mkdir(parents=True,exist_ok=True)
-    report={"target_sequence_count_from_mzid":TARGET_COUNT,"attempts":[],"directory_indexes":[],"status":"unresolved"}
+    report={"target_sequence_count_from_mzid":TARGET_COUNT,"attempts":[],"directory_indexes":[],"release_metalinks":[],"status":"unresolved"}
     selected=None
     for rel in RELEASES:
         for mirror in MIRRORS:
             base=f"{mirror}/release-{rel}"; can=None; var=None
             for suffix in ("/", "/knowledgebase/", "/knowledgebase/complete/", "/knowledgebase/taxonomic_divisions/"):
                 report["directory_indexes"].append(get_index(base + suffix))
-            report["release_metalink"] = get_index(base + "/RELEASE.metalink")
+            report["release_metalinks"].append({"release":rel,"mirror":mirror,**get_index(base + "/RELEASE.metalink")})
             for path in CANONICAL:
                 q=head(f"{base}/{path}")
                 if q["ok"]: can=(path,q); break
