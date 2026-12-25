@@ -118,3 +118,21 @@ A sequence-level comparison was performed against the peptide sequences recorded
 This is a reproducible negative comparison against the peptides assigned by the original Swiss-Prot-only search. It does not test whether unassigned spectra could represent SIMALR products, because SIMALR ORFs were not present in the recorded search database.
 
 The four MGF files are now a validated, small pilot set for a custom target-decoy search: three islet HLA-II fractions plus the matched blank. The next search must use the full human background database, candidate SIMALR ORFs, matched background lncRNA ORFs, contaminants, and decoys. The original-era Swiss-Prot FASTA recovery remains unresolved; the MZID database sequence count (42,484) is pinned for that recovery task.
+
+
+### 7.5 Archived Swiss-Prot release comparison
+
+The official UniProt 2019_03 Swiss-Prot-only archive was recovered from the previous-releases directory. Archive size: 1,428,784,816 bytes; archive SHA-256: 7282ee5b61ab35a042dc102cd4a21749194f0f82d3f7301e10b94b754c64e645.
+
+Filtering its canonical and alternative-splice FASTA members to human sequences yielded:
+- 20,418 canonical human records;
+- 22,014 human alternative-splice records;
+- 42,432 combined sequence records;
+- filtered FASTA size 29,157,774 bytes;
+- filtered FASTA SHA-256 3ea44c611de4973c9087c4d8a85eff2f0b2abb018d084f044e3cbeb60cb145a5.
+
+This is 52 sequences fewer than the 42,484 database sequences reported by the MassIVE mzIdentML files. It is therefore a nearby-release proxy, not the exact original FASTA.
+
+A direct comparison of the four recovered mzIdentML files with the 2019_03 human FASTA identified 11 unique accession/sequence pairs that were absent or sequence-different. These included engineered/custom sequences (D27Kif5a, KIF5A_Isoform2, ShortKif5a, dCas9_mCherry_APEX2), bovine albumin, and human protein sequence/isoform differences (including FBN1, GAGE1/GAGE4, and TMPSD). The mzIdentML DBSequence records point to the original 2019 database file, so these entries were part of the recorded search database rather than merely annotations added after the search.
+
+This shows that the original database was not a strict human-only Swiss-Prot set, despite its filename. The 2019_03 archive alone cannot reproduce it. The 2019_02 archive is being checked as the closest earlier official release; the exact 20190409 FASTA remains unrecovered. Until the original FASTA or a fully reconciled equivalent is available, any custom SIMALR search using the 2019_03 set must be labelled a nearby-release reconstruction and include documented auxiliary/contaminant sequences.
