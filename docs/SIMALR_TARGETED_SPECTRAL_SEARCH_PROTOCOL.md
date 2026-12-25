@@ -18,7 +18,7 @@ The initial pilot contains three cytokine-stressed human-islet HLA-II fractions 
 
 All four MGF files and their four mzIdentML files were downloaded successfully and matched the indexed byte sizes. The corresponding mzIdentML spectrum-identification-result counts equal the MGF spectrum counts.
 
-The MZID files record a 42,484-sequence database named SwissProt_Human_20190409_v31.fasta. The official 2019_03 human Swiss-Prot archive has been reconstructed as 42,432 sequences, 52 fewer than the MZID count, and is not the exact original. The four MZID files also contain 11 unique accession/sequence pairs absent or sequence-different from that human-only FASTA, including engineered constructs and bovine albumin. The exact original FASTA remains unresolved; a 2019_02 archive comparison is underway. The MZID files record Mascot in Proteome Discoverer 2.1.1.21 and Scaffold 5.2.2.
+The MZID files record a 42,484-sequence database named SwissProt_Human_20190409_v31.fasta. The official 2019_02 human Swiss-Prot archive reconstructs 42,435 sequences (49 fewer than the MZID count) and matches every human DBSequence sequence observed in the four pilot MZID files. Six auxiliary/contaminant/construct sequences are also present in the MZID files but absent from the human-only FASTA. The 2019_02 set is the closest prior official release tested, but is not the exact original. The MZID files record Mascot in Proteome Discoverer 2.1.1.21 and Scaffold 5.2.2.
 
 ## 3. Search-parameter discrepancy
 
@@ -45,7 +45,7 @@ The pilot will search MGF peak lists. No vendor RAW file is downloaded in full; 
 
 The combined target database must contain:
 
-1. **Human background proteome:** use the exact 20190409 FASTA if it can be obtained. If not, use the 2019_03 human Swiss-Prot reconstruction (42,432 sequences) as a nearby-release proxy, add the auxiliary proteins observed in the MZID files and a documented contaminant set, and label the search as a reconstructed proxy—not an exact reproduction. A pinned current human Swiss-Prot release can be added as a separate modern-database sensitivity analysis.
+1. **Human background proteome:** use the exact 20190409 FASTA if it can be obtained. If not, use the 2019_02 human Swiss-Prot reconstruction (42,435 sequences) as the closest prior-release proxy, add the six auxiliary proteins observed in the MZID files and a documented cRAP contaminant set, and label the search as a reconstructed proxy—not an exact reproduction. A pinned current human Swiss-Prot release can be added as a separate modern-database sensitivity analysis.
 2. **SIMALR candidates:** the nine complete transcript-sense ORFs from GENCODE v46 SIMALR-201 and SIMALR-202. Preserve transcript and ORF coordinates in a separate mapping table. The five RefSeq NR_149097.1 ORFs are a sensitivity set; avoid duplicating identical sequences in the FASTA.
 3. **Noncoding background:** complete transcript-sense ORFs from GENCODE v46 lncRNA transcripts, deduplicated by amino-acid sequence. Report the number of background ORFs and their length distribution. This guards against interpreting random short-ORF matches as SIMALR-specific.
 4. **Contaminants:** a documented common-contaminant FASTA, with source and checksum.
