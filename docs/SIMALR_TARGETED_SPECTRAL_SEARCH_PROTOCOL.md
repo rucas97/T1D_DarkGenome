@@ -153,3 +153,22 @@ References:
 - https://uwpr.github.io/Comet/releases/release_202603.html
 - https://uwpr.github.io/Comet/parameters/parameters_202603/index_search_type.html
 - https://uwpr.github.io/Comet/notes/20241001_FI.html
+
+
+## 7. Independent Sage 0.14.7 search
+
+A second search-engine implementation is included as an independent check because the Comet documentation cautions that large no-enzyme searches with variable modifications can be computationally expensive. Sage v0.14.7 is the latest stable release in the release history inspected for this revision; it supports MGF input (added in v0.14.6), non-specific digestion (database.enzyme.cleave_at = ""), variable modifications, internal target-decoy generation, and built-in PSM/peptide q-values.
+
+The Sage pilot uses the same combined target FASTA and normalized MGF files, with:
+- 8–25 aa peptide length, no enzyme, 300–5000 Da peptide mass range;
+- variable methionine oxidation (+15.994915 Da) and N-terminal pyroglutamate on Q (-17.026548 Da);
+- no fixed modifications, internal decoys, and 2 CPU threads;
+- 5 ppm / 0.025 Da and 10 ppm / 0.05 Da tolerance configurations.
+
+**Important difference:** Sage's documented variable-modification configuration does not expose the 63.998283 Da fragment neutral loss recorded for methionine oxidation in the MZID metadata. Sage results are therefore an independent search-engine sensitivity analysis, not an exact reproduction of the original Mascot search or the Comet configuration. The Sage release is pinned to v0.14.7 rather than the v0.15.0 beta series.
+
+References:
+- https://github.com/lazear/sage/releases/tag/v0.14.7
+- https://sage.lazear.org/docs/configuration/database
+- https://sage.lazear.org/docs/configuration/tolerance
+- https://sage.lazear.org/docs/configuration/spectra
