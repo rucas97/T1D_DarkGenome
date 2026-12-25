@@ -79,3 +79,18 @@ The correct reanalysis requires access to raw MS files (or suitable peak files) 
 Search results must be re-filtered at a defensible peptide-level FDR, inspected for spectrum quality, and compared with the original control-bead exclusions. The raw spectra and sample mapping are therefore more important than merely downloading the published peptide list. A sequence absent from the published Swiss-Prot-derived identification table cannot be described as “not presented by HLA” or “not detected” for SIMALR.
 
 The paper's methods also distinguish the main 1% FDR peptide workflow from additional PTM analyses using PEAKS with different thresholds. Any SIMALR comparison must state which search and validation pipeline produced each identification; these outputs must not be pooled as if they shared one FDR definition.
+
+
+## 8. Addendum after recovering the user's original manuscript
+
+The original SIMALR preprint already reports a separate sequence-level comparison against the MassIVE identification exports: HLA-DR, HLA-DQ, HLA-DP, and pan-class I. It reports 7,507 unique identified peptide sequences compared with 4,474 six-frame SIMALR ORF-derived 8–15-mers, 14 predicted binding cores, and 10 top predicted binders, including one-mismatch fuzzy matching on cores, with no reported matches.
+
+This changes the audit question. We must not say the user did not test the MassIVE peptide list. The existing analysis should be preserved as a reported result and independently reconstructed. The manuscript, however, does not supply the four exact filenames, file checksums, parsing code, sample/fraction mapping, sequence normalization rules, or fuzzy-match implementation. The four identification exports and the 7,507-sequence set are not currently present among the retrieved repository artifacts.
+
+The candidate set was generated from three forward and three reverse reading frames. The reverse-complement candidates must be separated from transcript-sense ORFs before the sequence comparison is repeated. The existing negative result may remain true for the valid transcript-sense subset, but this must be tested rather than assumed.
+
+The sequence-list comparison is also distinct from a custom search of raw spectra. If the source identifications were assigned against a human proteome that did not include SIMALR ORFs, novel SIMALR sequences absent from the search database could not be assigned as SIMALR products. Thus, the existing result should be described precisely as **no match among the reported identified peptide sequences**, pending reconstruction; it is not proof that no SIMALR-derived peptide was present.
+
+Finally, the manuscript describes the MassIVE 48-hour IFN-γ + IL-1β + TNF-α treatment as the same cocktail used in its RNA-seq analysis. GSE251911's GEO metadata describes a 24-hour IL-1β + IFN-γ cytokine arm without TNF-α. The revised manuscript must correct this condition mismatch.
+
+See `docs/EXISTING_IMMUNOPEPTIDOMICS_SEARCH_AUDIT.md` for the detailed reconstruction checklist and current decision status.
