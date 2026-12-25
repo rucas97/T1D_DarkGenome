@@ -88,6 +88,7 @@ jobs:
           path: |
             data/reference/simalr_recovery/
             data/reference/pmc_supplements/
+            data/reference/massive_inventory/
             results/orfs/
             results/immunopeptidomics/
           if-no-files-found: error
