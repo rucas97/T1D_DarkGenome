@@ -211,3 +211,8 @@ Required deliverables:
 - revised positive, negative, or inconclusive natural-presentation conclusion.
 
 Do not interpret a match as proof of SIMALR translation unless the peptide is uniquely attributable to SIMALR and the spectrum / control evidence supports it. Do not preserve a previous "not detected" statement without rechecking this dataset.
+
+
+## Disease-context datasets added to the audit
+
+Add independent sorted beta-cell datasets GSE255255 (17 ND, 3 T1D, plus two ND cytokine pairs) and GSE121863 (12 ND, 4 T1D) as separate exploratory analyses. Their role is to test whether SIMALR is quantified or differentially expressed in beta cells in established T1D—not to validate macrophage expression. Report feature availability, detection prevalence, expression distribution, effect estimate, uncertainty, and the small T1D sample sizes. Never equate absence from a beta-cell-only dataset with absence from whole islets or immune cells.
