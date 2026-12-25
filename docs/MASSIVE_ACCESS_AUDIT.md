@@ -173,3 +173,8 @@ The GNPS2 Datasette filename inventory endpoint returned HTTP 200 and 157 rows f
 The four-file Set1 pilot (DP, DQ, DR, blank) was downloaded from MassIVE with HTTP 200. Each downloaded MGF and mzIdentML file matched the byte size recorded in the inventory. The MGF files contained 1,393, 995, 1,108, and 917 spectra respectively. This confirms that at least these pilot files are publicly retrievable; the remaining 48 MGF/mzIdentML pairs and all 52 RAW files have not yet been bulk-downloaded or independently integrity-checked.
 
 **Scope note:** the initial Comet workflow is a four-MGF pilot, not a full 52-file reanalysis. If the pilot search is technically validated, expand to the relevant islet DR/DQ/DP and matched blank/spleen controls, with W632/class-I files retained as a separate comparison set. Do not generalize pilot results to the entire MassIVE dataset.
+
+
+### 7.8 Dataset-level sample mapping from ccms_parameters/params.xml
+
+The public params.xml confirms the dataset description: MHC-I and MHC-II (HLA-DR, HLA-DQ, HLA-DP) peptide elution from cytokine-treated human pancreatic islets and homologous spleen donors. Its peak_list_files, library_files, and raw_files mappings enumerate the same 52 MGF, 52 MZID, and 52 RAW entries. The file also records the study-level variable modifications as oxidized methionine and N-terminal glutamine pyroglutamate. It is an upload/workflow manifest, not a complete search-parameter file; detailed precursor/fragment tolerances and modification definitions are recovered from the MZID records.
