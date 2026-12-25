@@ -44,7 +44,7 @@ def get_index(url):
     try:
         with urllib.request.urlopen(req, timeout=30) as r:
             body=r.read(2_000_000).decode("utf-8","replace")
-        links=re.findall(r'href=["\\']([^"\\']+)["\\']',body,re.I)
+        links=re.findall(r'href="([^"]+)"',body,re.I)
         return {"ok":True,"url":url,"links":links[:300],"snippet":body[:6000]}
     except Exception as e:
         return {"ok":False,"url":url,"error":f"{type(e).__name__}: {e}"}
