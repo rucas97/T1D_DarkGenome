@@ -17,7 +17,6 @@ import re
 import shutil
 import urllib.request
 from pathlib import Path
-from urllib.parse import urlparse
 
 GENCODE_BASE = "https://ftp.ebi.ac.uk/pub/databases/gencode/Gencode_human/release_46"
 GENCODE_FILES = {
@@ -41,15 +40,43 @@ def sha256(path: Path) -> str:
     return digest.hexdigest()
 
 
-def download(url: str, destination: Path) -> dict:
+def validate_gzip(path: Path) -> None:
+    """Read the entire gzip stream so truncated downloads cannot pass silently."""
+    with gzip.open(path, "rb") as handle:
+        while handle.read(1024 * 1024):
+            pass
+
+
+def download(url: str, destination: Path, *, compressed: bool = False,
+             attempts: int = 3) -> dict:
     destination.parent.mkdir(parents=True, exist_ok=True)
-    temporary = destination.with_suffix(destination.suffix + ".part")
-    request = urllib.request.Request(url, headers={"User-Agent": "SIMALR-reconstruction/1.0"})
-    with urllib.request.urlopen(request, timeout=90) as response, temporary.open("wb") as out:
-        shutil.copyfileobj(response, out)
-    temporary.replace(destination)
-    return {"url": url, "path": str(destination), "bytes": destination.stat().st_size,
-            "sha256": sha256(destination)}
+    temporary = destination.with_name(destination.name + ".part")
+    last_error = None
+    for attempt in range(1, attempts + 1):
+        try:
+            request = urllib.request.Request(
+                url, headers={"User-Agent": "SIMALR-reconstruction/1.1"}
+            )
+            with urllib.request.urlopen(request, timeout=120) as response, temporary.open("wb") as out:
+                shutil.copyfileobj(response, out)
+                expected = response.headers.get("Content-Length")
+            actual = temporary.stat().st_size
+            if expected is not None and actual != int(expected):
+                raise IOError(f"Content-Length mismatch: received {actual}, expected {expected}")
+            if actual == 0:
+                raise IOError("Downloaded empty file")
+            if compressed:
+                validate_gzip(temporary)
+            temporary.replace(destination)
+            return {
+                "url": url, "path": str(destination), "bytes": actual,
+                "sha256": sha256(destination), "validated_gzip": compressed,
+                "attempt": attempt,
+            }
+        except Exception as exc:
+            last_error = exc
+            temporary.unlink(missing_ok=True)
+    raise RuntimeError(f"Download failed after {attempts} attempts: {url}: {last_error!r}")
 
 
 def fasta_records(path: Path):
@@ -138,7 +165,6 @@ def massive_inventory(destination: Path):
                 rows.append({"relative_path": rel, "size_bytes": size})
         ftp.cwd("..")
 
-    # LIST parsing can vary by server; preserve raw directory errors in the report.
     try:
         walk(".", "")
     finally:
@@ -155,27 +181,29 @@ def main():
     parser.add_argument("--skip-massive", action="store_true", help="Download references but do not inventory MassIVE FTP")
     args = parser.parse_args()
     out = args.outdir
-    manifest = {"gene_id": GENE_ID, "retrieved_utc": __import__("datetime").datetime.now(__import__("datetime").timezone.utc).isoformat(),
-                "sources": [], "massive_inventory": None}
+    manifest = {
+        "gene_id": GENE_ID,
+        "retrieved_utc": __import__("datetime").datetime.now(__import__("datetime").timezone.utc).isoformat(),
+        "sources": [], "massive_inventory": None,
+    }
 
     fasta_gz = out / "gencode.v46.lncRNA_transcripts.fa.gz"
     gtf_gz = out / "gencode.v46.annotation.gtf.gz"
     refseq = out / "NR_149097.1.fasta"
-    # Recover sources independently. A transient GENCODE host failure must not
-    # prevent the independently pinned RefSeq sensitivity analysis from running.
     download_errors = {}
-    for key, url, destination in [
-        ("gencode_lncRNA_fasta", GENCODE_FILES["lncrna_fasta"], fasta_gz),
-        ("gencode_gtf", GENCODE_FILES["gtf"], gtf_gz),
-        ("refseq_fasta", REFSEQ_FASTA, refseq),
+    for key, url, destination, compressed in [
+        ("gencode_lncRNA_fasta", GENCODE_FILES["lncrna_fasta"], fasta_gz, True),
+        ("gencode_gtf", GENCODE_FILES["gtf"], gtf_gz, True),
+        ("refseq_fasta", REFSEQ_FASTA, refseq, False),
     ]:
         try:
-            manifest["sources"].append(download(url, destination))
+            manifest["sources"].append(download(url, destination, compressed=compressed))
         except Exception as exc:
             download_errors[key] = repr(exc)
 
     if fasta_gz.exists():
         try:
+            validate_gzip(fasta_gz)
             manifest["gencode_simalr_records"] = extract_gene_fasta(
                 fasta_gz, out / "SIMALR_GENCODE_v46.fa", GENE_ID
             )
@@ -183,6 +211,7 @@ def main():
             manifest["gencode_fasta_extraction_error"] = repr(exc)
     if gtf_gz.exists():
         try:
+            validate_gzip(gtf_gz)
             manifest["gencode_gtf_feature_count"] = extract_gene_gtf(
                 gtf_gz, out / "SIMALR_GENCODE_v46.gtf", GENE_ID
             )
