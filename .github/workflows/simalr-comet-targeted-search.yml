@@ -31,7 +31,7 @@ jobs:
           name: simalr-uniprot-swissprot-2019-02-51862404955
           path: artifacts/uniprot
           run-id: 51862404955
-          github-token: \${{ secrets.GITHUB_TOKEN }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Download MassIVE MGF and mzIdentML pilot artifact
         uses: actions/download-artifact@v4
@@ -39,7 +39,7 @@ jobs:
           name: simalr-massive-inventory-51861095869
           path: artifacts/massive
           run-id: 51861095869
-          github-token: \${{ secrets.GITHUB_TOKEN }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Download GENCODE v46 transcript and ORF reconstruction artifact
         uses: actions/download-artifact@v4
@@ -47,7 +47,7 @@ jobs:
           name: simalr-public-reconstruction-51861095869
           path: artifacts/reference
           run-id: 51861095869
-          github-token: \${{ secrets.GITHUB_TOKEN }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Download Comet 2026.03.0
         run: |
@@ -102,7 +102,7 @@ jobs:
       - name: Upload SIMALR Comet pilot search and database audit
         uses: actions/upload-artifact@v4
         with:
-          name: simalr-comet-targeted-pilot-\${{ github.run_id }}
+          name: simalr-comet-targeted-pilot-${{ github.run_id }}
           path: |
             data/reference/comet_database/
             data/reference/cRAP/
