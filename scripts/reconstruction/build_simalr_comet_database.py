@@ -46,7 +46,7 @@ def read_fasta(path):
                 continue
             if line.startswith(">"):
                 if header is not None:
-                    yield header, "".join(chunks).upper().replace("U", "T")
+                    yield header, "".join(chunks).upper()
                 header, chunks = line[1:], []
             elif header is not None:
                 chunks.append("".join(line.split()))
@@ -152,7 +152,7 @@ def read_mzid_auxiliary(mzid_dir, human_by_id):
 
 def add_record(unique, record):
     seq = record["sequence"].upper()
-    if not seq or any(ch not in AA for ch in seq):
+    if not seq or any(ch not in "ABCDEFGHIJKLMNOPQRSTUVWXYZ" for ch in seq):
         return
     key = seq
     if key not in unique:
