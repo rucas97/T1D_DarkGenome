@@ -178,3 +178,14 @@ The four-file Set1 pilot (DP, DQ, DR, blank) was downloaded from MassIVE with HT
 ### 7.8 Dataset-level sample mapping from ccms_parameters/params.xml
 
 The public params.xml confirms the dataset description: MHC-I and MHC-II (HLA-DR, HLA-DQ, HLA-DP) peptide elution from cytokine-treated human pancreatic islets and homologous spleen donors. Its peak_list_files, library_files, and raw_files mappings enumerate the same 52 MGF, 52 MZID, and 52 RAW entries. The file also records the study-level variable modifications as oxidized methionine and N-terminal glutamine pyroglutamate. It is an upload/workflow manifest, not a complete search-parameter file; detailed precursor/fragment tolerances and modification definitions are recovered from the MZID records.
+
+
+### 7.9 Inventory size and retrieval plan
+
+Inventory-reported aggregate sizes:
+- 52 MGF peak lists: 236.3 MB.
+- 52 MZID identification files: 699.5 MB.
+- 52 vendor RAW files: 37.66 GB.
+- 1 workflow params XML: 35.7 KB.
+
+The full MGF/MZID set is feasible to retrieve for a staged reanalysis; the 37.66 GB vendor RAW set is intentionally deferred because the public MGF peak lists are already available. A size-verified downloader is now committed at scripts/reconstruction/download_massive_mgf_mzid.py. It has not yet been run across the complete inventory. The current pilot remains restricted to four verified Set1 files.
