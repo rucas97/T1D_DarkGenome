@@ -1,0 +1,53 @@
+# Public Dataset Recovery Notes — SIMALR
+
+**Revision branch:** simalr-revision-2027  
+**Updated:** 2026-12-26  
+**Status:** metadata reconnaissance only; files have not yet been downloaded or analyzed in this environment.
+
+## 1. Primary bulk islet dataset: GSE251911
+
+NCBI GEO identifies GSE251911 as RNA-seq of primary human pancreatic islets exposed ex vivo to inflammatory cytokines or ER stress. The series reports 58 samples and makes two supplementary raw-count matrices available:
+- GSE251911_CYT_RNA-seq_Raw_Count_Matrix.txt.gz
+- GSE251911_ERS_RNA-seq_Raw_Count_Matrix.txt.gz
+
+The GEO record describes the cytokine condition as IL-1β + IFN-γ, compared with untreated control; the ER-stress condition is thapsigargin compared with DMSO. The record describes 24-hour exposure. GEO sample-level records report paired-end 2×150 bp RNA-seq aligned to GRCh38/hg38 with STAR and counted using QoRTs.
+
+Source: https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE251911
+
+### Critical metadata reconciliation
+The repository script labels the contrast generically as Cytokines and derives treatment and donor labels from sample names. The manuscript and related analyses must be checked carefully for any statement that TNF-α was included in this GSE251911 cytokine cocktail. The GEO series summary describes IL-1β + IFN-γ; do not state TNF-α was part of this experiment unless the sample metadata or original protocol independently confirms it.
+
+The repository's reported 19 paired donors must be verified from the actual matrix columns and sample records. The series total of 58 samples spans the two stress experiments and must not be mistaken for the cytokine contrast sample count.
+
+## 2. GSE235683 is not merely a generic annotation resource
+
+GEO search identifies GSE235683 as “Interferons are the key cytokines acting on pancreatic islets in type 1 diabetes”, a separate 18-sample RNA-seq study of EndoC-βH1 beta cells treated with individual cytokines and controls. It is relevant as a possible independent cytokine-response resource, but its experimental system differs from primary human islets in GSE251911.
+
+The original DESeq2 script reads GSE235683_processed_data.tsv to build an Ensembl-to-gene-symbol map. We must inspect the actual supplementary file and verify its columns and identifier versions before retaining that use. It should not be described as a matched primary-islet cohort.
+
+Source: https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE235683
+
+## 3. Potential cell-context resource: GSE251730
+
+GEO identifies GSE251730 as single-cell RNA-seq of cytokine-treated human islet cells, including 6-hour and 18-hour cytokine exposures. Sample-level supplementary matrices are available. This may help investigate cell-type context, but its treatment design and timing differ from GSE251911; it is not automatically a direct validation cohort for the same 24-hour cytokine condition.
+
+Source: https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE251730
+
+## 4. Retrieval and reproducibility policy
+
+NCBI GEO documents public supplementary-file and FTP download routes. The revision should use scripted downloads, record retrieval dates and checksums, preserve the compressed source files where licensing and repository size permit, and document exact file names. GEO records and sample metadata should be retrieved alongside the matrices.
+
+NCBI download guidance: https://www.ncbi.nlm.nih.gov/geo/info/download.html
+
+## 5. Immediate verification checklist
+
+- [ ] Download both GSE251911 count matrices.
+- [ ] Retrieve all GSE251911 sample metadata and build an explicit sample sheet.
+- [ ] Confirm donor identifiers, treatment labels, sample counts, pairing, and missing pairs.
+- [ ] Confirm cytokine cocktail composition from the GEO protocol and original publication.
+- [ ] Download and inspect the exact GSE235683 processed supplementary file used by the original script.
+- [ ] Determine whether GSE235683 is needed only for annotation mapping or whether it was also used in biological analyses.
+- [ ] Evaluate GSE251730 as a distinct cell-context analysis, not a direct matched replication.
+- [ ] Record checksums and accession provenance before analysis.
+
+No expression values, differential-expression results, or SIMALR-specific findings are claimed in this note. This is a public-record metadata audit only.
