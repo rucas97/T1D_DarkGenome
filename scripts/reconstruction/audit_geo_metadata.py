@@ -106,7 +106,7 @@ def main() -> None:
             "file": filename,
             "header_columns": len(header),
             "matrix_column_names": header,
-            "non_GSM_matrix_columns": [item for item in header if not re.fullmatch(r"GSM\\d+", item)],
+            "non_GSM_matrix_columns": [item for item in header if not re.fullmatch(r"GSM\d+", item)],
             "GEO_sample_titles": sorted(metadata_titles),
             "exact_title_matches": sorted(metadata_titles & set(header)),
             "GSM_accessions_in_header": len(header_ids),
