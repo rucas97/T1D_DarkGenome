@@ -1,0 +1,40 @@
+name: SIMALR archived UniProt release comparison
+
+on:
+  push:
+    branches:
+      - simalr-revision-2027
+    paths:
+      - ".github/workflows/simalr-uniprot-archive-comparison.yml"
+      - "scripts/reconstruction/recover_uniprot_swissprot_archive.py"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  recover-2019-02:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out revision branch
+        uses: actions/checkout@v4
+        with:
+          ref: simalr-revision-2027
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Recover 2019_02 Swiss-Prot archive and filter human sequences
+        run: |
+          python scripts/reconstruction/recover_uniprot_swissprot_archive.py --release 2019_02 --outdir data/reference/uniprot_2019_02 --workdir /tmp/uniprot-sprot-2019-02
+
+      - name: Upload filtered 2019_02 human Swiss-Prot sequences
+        uses: actions/upload-artifact@v4
+        with:
+          name: simalr-uniprot-swissprot-2019-02-\${{ github.run_id }}
+          path: data/reference/uniprot_2019_02/
+          if-no-files-found: error
+          retention-days: 30
