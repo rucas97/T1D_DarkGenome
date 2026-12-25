@@ -57,3 +57,13 @@ python scripts/reconstruction/build_candidate_peptides.py \
 ```
 
 The public-source workflow run 51856917322 failed before downloading inputs because the GitHub Actions runner received a connection-refused error from the external host. This is an infrastructure/network failure, not a biological negative result. The small RefSeq sequence above was independently recovered through UCSC and screened separately; GENCODE v46 recovery remains pending.
+
+
+## Reference validation and automated regression
+
+The sequence in the checked-in FASTA was compared against the nucleotide sequence printed in the NCBI GenBank record's ORIGIN section. NCBI identifies NR_149097.1 as a validated 575-nt lncRNA and documents its two exons and supporting transcript/intron evidence (NCBI record: https://www.ncbi.nlm.nih.gov/nuccore/NR_149097.1). UCSC independently reports a 575-nt, 100%-identity alignment to the minus strand at chr6:137943075-137945800 (https://genome.ucsc.edu/cgi-bin/hgc?c=chr6&db=hg38&g=ncbiRefSeqCurated&i=NR_149097.1).
+
+A regression test now checks the reference length and the exact five ORF sequences, frames, and coordinates. GitHub Actions run 51857018923 completed successfully:
+https://github.com/rucas97/T1D_DarkGenome/actions/runs/51857018923
+
+The test demonstrates software reproducibility for this pinned input. It does not demonstrate translation or peptide presentation.
