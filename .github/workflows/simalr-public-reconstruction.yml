@@ -9,6 +9,7 @@ on:
       - "scripts/reconstruction/recover_simalr_references.py"
       - "scripts/reconstruction/transcript_sense_orf_finder.py"
       - "scripts/reconstruction/build_candidate_peptides.py"
+      - "data/reference/SIMALR_RefSeq_NR_149097.1.fa"
   workflow_dispatch:
 
 permissions:
@@ -29,35 +30,32 @@ jobs:
         with:
           python-version: "3.11"
 
-      - name: Recover pinned public transcript references
+      - name: Seed recovery with independently pinned RefSeq sequence
         run: |
-          python scripts/reconstruction/recover_simalr_references.py \
-            --outdir data/reference/simalr_recovery --skip-massive
+          mkdir -p data/reference/simalr_recovery
+          cp data/reference/SIMALR_RefSeq_NR_149097.1.fa data/reference/simalr_recovery/NR_149097.1.fasta
+
+      - name: Recover public transcript references (source failures are recorded)
+        run: |
+          python scripts/reconstruction/recover_simalr_references.py --outdir data/reference/simalr_recovery --skip-massive
 
       - name: Enumerate GENCODE v46 transcript-sense ORFs
+        if: ${{ hashFiles('data/reference/simalr_recovery/SIMALR_GENCODE_v46.fa') != '' }}
         run: |
-          python scripts/reconstruction/transcript_sense_orf_finder.py \
-            --fasta data/reference/simalr_recovery/SIMALR_GENCODE_v46.fa \
-            --output results/orfs/SIMALR_GENCODE_v46_transcript_sense.tsv \
-            --min-aa 8
+          python scripts/reconstruction/transcript_sense_orf_finder.py --fasta data/reference/simalr_recovery/SIMALR_GENCODE_v46.fa --output results/orfs/SIMALR_GENCODE_v46_transcript_sense.tsv --min-aa 8
 
       - name: Enumerate RefSeq transcript-sense ORFs
         run: |
-          python scripts/reconstruction/transcript_sense_orf_finder.py \
-            --fasta data/reference/simalr_recovery/NR_149097.1.fasta \
-            --output results/orfs/SIMALR_RefSeq_NR_149097.1_transcript_sense.tsv \
-            --min-aa 8
+          python scripts/reconstruction/transcript_sense_orf_finder.py --fasta data/reference/simalr_recovery/NR_149097.1.fasta --output results/orfs/SIMALR_RefSeq_NR_149097.1_transcript_sense.tsv --min-aa 8
 
-      - name: Build 8–15mer candidate peptide windows
+      - name: Build GENCODE 8–15mer candidate peptide windows
+        if: ${{ hashFiles('results/orfs/SIMALR_GENCODE_v46_transcript_sense.tsv') != '' }}
         run: |
-          python scripts/reconstruction/build_candidate_peptides.py \
-            --orfs results/orfs/SIMALR_GENCODE_v46_transcript_sense.tsv \
-            --output results/immunopeptidomics/SIMALR_GENCODE_v46_8_15mers.tsv \
-            --min-length 8 --max-length 15
-          python scripts/reconstruction/build_candidate_peptides.py \
-            --orfs results/orfs/SIMALR_RefSeq_NR_149097.1_transcript_sense.tsv \
-            --output results/immunopeptidomics/SIMALR_RefSeq_NR_149097.1_8_15mers.tsv \
-            --min-length 8 --max-length 15
+          python scripts/reconstruction/build_candidate_peptides.py --orfs results/orfs/SIMALR_GENCODE_v46_transcript_sense.tsv --output results/immunopeptidomics/SIMALR_GENCODE_v46_8_15mers.tsv --min-length 8 --max-length 15
+
+      - name: Build RefSeq 8–15mer candidate peptide windows
+        run: |
+          python scripts/reconstruction/build_candidate_peptides.py --orfs results/orfs/SIMALR_RefSeq_NR_149097.1_transcript_sense.tsv --output results/immunopeptidomics/SIMALR_RefSeq_NR_149097.1_8_15mers.tsv --min-length 8 --max-length 15
 
       - name: Upload reproducible inputs and outputs
         uses: actions/upload-artifact@v4
