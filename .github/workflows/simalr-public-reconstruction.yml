@@ -118,16 +118,37 @@ jobs:
         run: |
           python scripts/reconstruction/probe_massive_dataset_files.py --inventory data/reference/massive_inventory/MSV000093843_GNPS2_filename_inventory.csv --outdir data/reference/massive_inventory/probe
 
-      - name: Recover archived human Swiss-Prot database used by original MZID
-        run: |
-          python scripts/reconstruction/recover_uniprot_human_2019.py --outdir data/reference/uniprot_2019
-
       - name: Upload MassIVE inventory, download probes, and search database
         uses: actions/upload-artifact@v4
         with:
           name: simalr-massive-inventory-${{ github.run_id }}
           path: |
             data/reference/massive_inventory/
-            data/reference/uniprot_2019/
+          if-no-files-found: error
+          retention-days: 30
+
+  uniprot-database-recovery:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out revision branch
+        uses: actions/checkout@v4
+        with:
+          ref: simalr-revision-2027
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Inspect archived human Swiss-Prot release files
+        run: |
+          python scripts/reconstruction/recover_uniprot_human_2019.py --outdir data/reference/uniprot_2019
+
+      - name: Upload archived UniProt inspection
+        uses: actions/upload-artifact@v4
+        with:
+          name: simalr-uniprot-2019-inspection-${{ github.run_id }}
+          path: data/reference/uniprot_2019/
           if-no-files-found: error
           retention-days: 30
