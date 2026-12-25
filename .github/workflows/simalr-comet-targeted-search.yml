@@ -9,6 +9,7 @@ on:
       - "scripts/reconstruction/build_simalr_comet_database.py"
       - "scripts/reconstruction/run_comet_search.py"
       - "scripts/reconstruction/score_comet_pin.py"
+      - "scripts/reconstruction/normalize_mgf_for_comet.py"
   workflow_dispatch:
 
 permissions:
@@ -58,6 +59,12 @@ jobs:
           chmod +x tools/comet
           sha256sum tools/comet | tee tools/comet.sha256
 
+      - name: Normalize MGF files for Comet while preserving fragment peaks
+        run: |
+          python scripts/reconstruction/normalize_mgf_for_comet.py \
+            --input-dir artifacts/massive/massive_inventory/probe/files/peak \
+            --outdir artifacts/comet_mgf
+
       - name: Download versioned cRAP contaminant FASTA files
         run: |
           mkdir -p data/reference/cRAP
@@ -88,7 +95,7 @@ jobs:
           python scripts/reconstruction/run_comet_search.py \
             --comet tools/comet \
             --database data/reference/comet_database/SIMALR_target_decoy_search_targets.fasta \
-            --mgf-dir artifacts/massive/massive_inventory/probe/files/peak \
+            --mgf-dir artifacts/comet_mgf \
             --outdir results/comet_simalr_pilot \
             --threads 2
 
@@ -115,6 +122,7 @@ jobs:
           path: |
             data/reference/comet_database/
             data/reference/cRAP/
+            artifacts/comet_mgf/
             results/comet_simalr_pilot/
             tools/comet.sha256
           if-no-files-found: warn
