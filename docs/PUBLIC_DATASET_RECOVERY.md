@@ -51,3 +51,20 @@ NCBI download guidance: https://www.ncbi.nlm.nih.gov/geo/info/download.html
 - [ ] Record checksums and accession provenance before analysis.
 
 No expression values, differential-expression results, or SIMALR-specific findings are claimed in this note. This is a public-record metadata audit only.
+
+
+## 6. Primary-study protocol verified against the peer-reviewed paper
+
+The peer-reviewed Cell Metabolism article corresponding to this dataset specifies the inflammatory treatment as **25 U/mL IL-1β plus 1,000 U/mL IFN-γ for 24 hours**, compared with untreated control. It does not describe TNF-α in this cocktail. This corrects any manuscript wording that attributes TNF-α to the GSE251911 experiment.
+
+The paper frames these exposures as models of islet stress relevant to **type 2 diabetes**, not as a T1D case-control experiment. Therefore, the GSE251911 result can support a statement about cytokine responsiveness of human islets under this ex-vivo condition; by itself it cannot establish T1D-specific induction or a T1D disease mechanism.
+
+The published study also reports that donor material was used across multiple assays and that sample numbers differ by assay. Do not infer the RNA-seq biological n from the overall donor count, the GEO series' total sample count, or SRA run count. The exact RNA-seq donor pairing must be reconstructed from the RNA-seq sample metadata, donor table, and count-matrix columns.
+
+Primary article: Sokolowski et al., *Cell Metabolism* (2024), DOI: 10.1016/j.cmet.2024.09.006, https://pmc.ncbi.nlm.nih.gov/articles/PMC11798411/
+
+## 7. Single-cell context resource: interpret conservatively
+
+GSE251730 contains 23 GEO samples across untreated, individual cytokines, cytokine combinations, and time points (6 h and 18 h), with three experimental replicates represented in the sample naming. The associated publication reports heterogeneous and generally blunted cytokine responses in human islets, with a small cytokine-responsive population. This makes the dataset useful for testing whether SIMALR is detectable in particular islet cell populations, but not a direct replication of the 24-hour bulk GSE251911 contrast. Any cell-type claim must account for sparse lncRNA detection, replicate structure, and the possibility that the transcript is not captured in the single-cell 3' assay.
+
+GSE251730 article: Stancill et al., *Function* (2024), DOI: 10.1093/function/zqae015, https://pubmed.ncbi.nlm.nih.gov/38985000/
