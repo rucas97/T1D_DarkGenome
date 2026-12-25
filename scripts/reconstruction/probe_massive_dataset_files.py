@@ -18,6 +18,8 @@ from pathlib import Path
 ACCESSION = "MSV000093843"
 SAMPLES = [
     "20201202_Lumos_Stern_Islet_Set1_DR_2",
+    "20201202_Lumos_Stern_Islet_Set1_DQ_4",
+    "20201202_Lumos_Stern_Islet_Set1_DP_3",
     "20201202_Lumos_Stern_Islet_Set1_blank_1",
 ]
 
