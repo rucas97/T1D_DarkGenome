@@ -92,7 +92,15 @@ jobs:
             --outdir results/comet_simalr_pilot \
             --threads 2
 
+      - name: Print partial Comet diagnostics if search fails
+        if: failure()
+        run: |
+          find results/comet_simalr_pilot -maxdepth 3 -type f -print || true
+          find results/comet_simalr_pilot -name "*.comet.log" -type f -print -exec tail -n 80 {} \; || true
+          find results/comet_simalr_pilot -name "comet.params" -type f -print -exec sed -n '1,180p' {} \; || true
+
       - name: Calculate target-decoy q-values and audit SIMALR candidate PSMs
+        if: success()
         run: |
           python scripts/reconstruction/score_comet_pin.py \
             --search-dir results/comet_simalr_pilot \
@@ -100,6 +108,7 @@ jobs:
             --outdir results/comet_simalr_pilot/scoring
 
       - name: Upload SIMALR Comet pilot search and database audit
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: simalr-comet-targeted-pilot-${{ github.run_id }}
@@ -108,5 +117,5 @@ jobs:
             data/reference/cRAP/
             results/comet_simalr_pilot/
             tools/comet.sha256
-          if-no-files-found: error
+          if-no-files-found: warn
           retention-days: 30
