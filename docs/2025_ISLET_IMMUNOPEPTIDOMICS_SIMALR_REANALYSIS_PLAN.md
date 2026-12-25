@@ -43,3 +43,12 @@ Determine whether the raw spectra and required metadata are publicly downloadabl
 - Actual workbook contents have not yet been inspected.
 - Complete MassIVE file inventory and raw-spectrum accessibility remain unresolved.
 - No SIMALR peptide detection or non-detection claim is made in this document.
+
+
+## Additional repository-access route identified
+
+The MassIVE FTP proxy documentation describes a public file-log index:
+- `https://massiveproxy.gnps2.org/ftpfilelog/datasets/MSV000093843.json`
+- `https://massiveproxy.gnps2.org/ftpfilelog/datasets/MSV000093843/files?format=txt`
+
+The proxy also documents dataset-relative file downloads through `https://massiveproxy.gnps2.org/massiveproxy/MSV000093843/<collection>/<path>`, resolving the underlying MassIVE FTP partition, including the separate `z01` storage used for `ccms_peak` files. This is a promising alternative to the previously unsuccessful direct FTP inventory. The dataset-specific index has not yet been retrieved or independently inspected, so file availability remains unverified.
