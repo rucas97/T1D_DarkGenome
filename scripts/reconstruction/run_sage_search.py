@@ -25,7 +25,6 @@ def build_config(fasta, mgf_files, output_dir, precursor_ppm, fragment_da):
                 "min_len": 8,
                 "max_len": 25,
                 "cleave_at": "",
-                "restrict": "",
                 "c_terminal": True,
                 "semi_enzymatic": False
             },
