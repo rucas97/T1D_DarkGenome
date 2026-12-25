@@ -3,10 +3,9 @@
 import argparse, gzip, hashlib, json, re, urllib.request
 from pathlib import Path
 
-RELEASES = ["2019_03", "2019_02", "2019_04"]
+RELEASES = ["2019_03"]
 MIRRORS = [
     "https://ftp.uniprot.org/pub/databases/uniprot/previous_releases",
-    "https://ftp.ebi.ac.uk/pub/databases/uniprot/previous_releases",
 ]
 CANONICAL = [
     "knowledgebase/complete/uniprot_sprot.fasta.gz",
