@@ -189,3 +189,17 @@ Inventory-reported aggregate sizes:
 - 1 workflow params XML: 35.7 KB.
 
 The full MGF/MZID set is feasible to retrieve for a staged reanalysis; the 37.66 GB vendor RAW set is intentionally deferred because the public MGF peak lists are already available. A size-verified downloader is now committed at scripts/reconstruction/download_massive_mgf_mzid.py. It has not yet been run across the complete inventory. The current pilot remains restricted to four verified Set1 files.
+
+
+### 7.10 Preliminary sample-class inventory
+
+Cross-referencing the 52 MGF paths with the params.xml upload mapping gives the following filename-based grouping (not donor-level inference):
+- Islet HLA-II fractions: 18 files (DR/DQ/DP across six acquisition sets).
+- Islet blanks: 6 files.
+- Islet W632 fractions: 7 files.
+- Additional islet LB3_1 file: 1.
+- Spleen HLA-II fractions: 12 files (DR/DQ/DP across four acquisition sets).
+- Spleen blanks: 4 files.
+- Spleen W632 fractions: 4 files.
+
+This grouping is useful for designing the expanded search: prioritize islet DR/DQ/DP, compare against islet blanks, and retain spleen and W632 data as separate tissue/class controls. The labels do not establish independent donor counts; donor/sample metadata must be recovered before biological replication claims.
