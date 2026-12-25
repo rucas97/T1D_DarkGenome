@@ -65,3 +65,10 @@ The revision branch contains a GEO retrieval script and a SOFT metadata audit sc
 The original branch contains `results/tables/SIMALR_per_donor_corrected.csv`, with 19 donor-labelled rows. All 19 reported log2 fold changes are positive; the arithmetic mean of the stored values is approximately +5.0596, with a range of +3.3559 to +6.5034. This numerically accounts for the manuscript's rounded +5.06 summary.
 
 This is a useful reconciliation target, **not an independent reproduction**. The CSV is a derived output and does not establish that the source matrix columns were correctly paired or that the donor labels map correctly to GEO sample records. The reconstructed pipeline must regenerate the table from the public counts and a reviewed sample sheet, then compare donor-by-donor values with this legacy output.
+
+
+## 7. GEO parser regression caught during code review
+
+A follow-up inspection against NCBI's documented SOFT grammar found that sample records begin with `^SAMPLE = GSM...`, not `SAMPLE = GSM...`. The initial parser pattern omitted the caret and would therefore have returned zero sample records on a valid family SOFT file. This was corrected on the revision branch, and a regression fixture now tests multiple sample records and repeated `!Sample_characteristics_ch1` fields.
+
+This is an important reason we are treating code review and test fixtures as separate checkpoints. The regression test has been committed but has **not** been executed in a local Python environment here. NCBI's SOFT format documentation confirms the record structure: https://www.ncbi.nlm.nih.gov/geo/info/soft.html
