@@ -91,3 +91,19 @@ A later, directly relevant study was identified during the expanded audit:
 6. Reassess any "no natural presentation detected" claim only after this resource and the original dataset have both been audited.
 
 **Source records:** GEO GSE254985; MassIVE MSV000093843; Nanaware et al. 2025, DOI 10.1016/j.celrep.2025.115927.
+
+
+## 9. Independent T1D beta-cell transcriptome resources
+
+The same 2025 Cell Reports study also deposits **GSE255255**, a sorted human beta-cell RNA-seq dataset. GEO lists 24 records: 17 non-diabetic donors, three T1D donors, and four cytokine-exposure samples from two additional non-diabetic donors (two matched before/after pairs). The donor-level T1D group is small (n=3), so it is an exploratory disease-context check rather than definitive validation. The per-sample records report RSEM gene-level results and GENCODE hg38 v34 processing.
+
+A separate earlier resource, **GSE121863**, compares sorted beta cells from 12 non-diabetic donors with four T1D donors. This is also relevant to testing whether SIMALR is detectable or altered in beta cells in established T1D. It does not test macrophage expression, and low/no beta-cell expression would not rule out a macrophage-restricted signal.
+
+These resources should be analyzed separately from the GSE251911 cytokine-treated bulk-islet comparison:
+- GSE251911: paired ex-vivo cytokine response in primary whole islets.
+- GSE255255: sorted beta-cell T1D versus non-diabetic comparison (small T1D n), plus a separate two-donor cytokine pair.
+- GSE121863: sorted beta-cell T1D versus non-diabetic comparison (n=4 T1D, n=12 non-diabetic).
+
+For each, inspect the exact annotation version and whether the transcript ID ENSG00000226004 / SIMALR is represented in the quantified feature set. Distinguish "not quantified/not detected" from "quantified with no differential expression." Do not combine normalized expression values from different studies into one model without a justified harmonization strategy.
+
+**Sources:** GSE255255; GSE121863; Nanaware et al. 2025, DOI 10.1016/j.celrep.2025.115927.
