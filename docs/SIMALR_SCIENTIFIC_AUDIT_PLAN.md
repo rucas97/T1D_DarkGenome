@@ -216,3 +216,30 @@ Do not interpret a match as proof of SIMALR translation unless the peptide is un
 ## Disease-context datasets added to the audit
 
 Add independent sorted beta-cell datasets GSE255255 (17 ND, 3 T1D, plus two ND cytokine pairs) and GSE121863 (12 ND, 4 T1D) as separate exploratory analyses. Their role is to test whether SIMALR is quantified or differentially expressed in beta cells in established T1D—not to validate macrophage expression. Report feature availability, detection prevalence, expression distribution, effect estimate, uncertainty, and the small T1D sample sizes. Never equate absence from a beta-cell-only dataset with absence from whole islets or immune cells.
+
+
+## 8. New mandatory gate: reconcile the existing immunopeptidomics claim
+
+The original preprint reports a completed sequence-list comparison against four MSV000093843 identification files (HLA-DR, HLA-DQ, HLA-DP, pan-class I), with 7,507 unique identified peptides searched against 4,474 six-frame SIMALR ORF-derived 8–15-mers, 14 predicted binding cores, and 10 top binders. It reports no matches.
+
+The tracked repository, however, contains a placeholder `scripts/42_immunopeptidomics_crosscheck.R` and a findings log that still lists immunopeptidomics as a future task. The source identification files, peptide list, candidate list, matching code, and checksums have not been recovered in the current audit. This is a provenance discrepancy, not proof that the manuscript analysis was never performed.
+
+Before conducting a new raw-spectrum search:
+1. Recover the four identification exports and exact source/provenance, or document why they cannot be recovered.
+2. Recover the 7,507 identified-sequence list and the 4,474 candidate sequence list.
+3. Recover or reconstruct the parser, normalization, exact-match, and fuzzy-match code.
+4. Separate transcript-sense ORFs from reverse-complement-only ORFs; the legacy candidate set used all six reading frames.
+5. Reproduce the manuscript-reported result as a distinct legacy analysis.
+6. Run a corrected transcript-sense candidate comparison.
+7. Consider a custom raw-spectrum search only if spectra and sample/fraction metadata are actually accessible.
+
+The current MassIVE record is labelled Partial Public, and its browser-facing file inventory does not expose a usable listing. The MassIVE page also warns that imported datasets may not include all original raw spectra. Treat file availability as unresolved until verified.
+
+A second metadata correction is required: GSE251911 is a 24-hour IL-1β + IFN-γ exposure, whereas the MassIVE study used 48-hour IFN-γ + IL-1β + TNF-α. These are not identical cytokine cocktails.
+
+See:
+- `docs/EXISTING_IMMUNOPEPTIDOMICS_SEARCH_AUDIT.md`
+- `docs/IMMUNOPEPTIDOMICS_PROVENANCE_DISCREPANCY.md`
+- `docs/MASSIVE_ACCESS_AUDIT.md`
+
+**Decision status:** existing manuscript-reported negative search = conditional / not independently reproduced; corrected transcript-sense comparison = not run; custom raw-spectrum search = access feasibility unresolved.
