@@ -79,6 +79,7 @@ def main() -> None:
         writer.writerows(records)
 
     sample_ids = {record["geo_accession"] for record in records}
+    metadata_titles = {record.get("title", "") for record in records if record.get("title", "")}
     audit = {
         "series": "GSE251911",
         "soft_sample_records": len(records),
@@ -105,6 +106,9 @@ def main() -> None:
             "file": filename,
             "header_columns": len(header),
             "matrix_column_names": header,
+            "non_GSM_matrix_columns": [item for item in header if not re.fullmatch(r"GSM\\d+", item)],
+            "GEO_sample_titles": sorted(metadata_titles),
+            "exact_title_matches": sorted(metadata_titles & set(header)),
             "GSM_accessions_in_header": len(header_ids),
             "matched_GSM_accessions": len(matched),
             "unmatched_GSM_accessions": sorted(set(header_ids) - sample_ids),
