@@ -14,6 +14,7 @@ on:
       - "scripts/reconstruction/extract_pmc_immunopeptidomics.py"
       - "scripts/reconstruction/inventory_massive_dataset.py"
       - "scripts/reconstruction/probe_massive_dataset_files.py"
+      - "scripts/reconstruction/recover_uniprot_human_2019.py"
       - "data/reference/SIMALR_RefSeq_NR_149097.1.fa"
   workflow_dispatch:
 
@@ -117,10 +118,16 @@ jobs:
         run: |
           python scripts/reconstruction/probe_massive_dataset_files.py --inventory data/reference/massive_inventory/MSV000093843_GNPS2_filename_inventory.csv --outdir data/reference/massive_inventory/probe
 
-      - name: Upload MassIVE inventory and download probes
+      - name: Recover archived human Swiss-Prot database used by original MZID
+        run: |
+          python scripts/reconstruction/recover_uniprot_human_2019.py --outdir data/reference/uniprot_2019
+
+      - name: Upload MassIVE inventory, download probes, and search database
         uses: actions/upload-artifact@v4
         with:
           name: simalr-massive-inventory-${{ github.run_id }}
-          path: data/reference/massive_inventory/
+          path: |
+            data/reference/massive_inventory/
+            data/reference/uniprot_2019/
           if-no-files-found: error
           retention-days: 30
