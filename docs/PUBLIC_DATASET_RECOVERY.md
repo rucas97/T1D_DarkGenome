@@ -68,3 +68,26 @@ Primary article: Sokolowski et al., *Cell Metabolism* (2024), DOI: 10.1016/j.cme
 GSE251730 contains 23 GEO samples across untreated, individual cytokines, cytokine combinations, and time points (6 h and 18 h), with three experimental replicates represented in the sample naming. The associated publication reports heterogeneous and generally blunted cytokine responses in human islets, with a small cytokine-responsive population. This makes the dataset useful for testing whether SIMALR is detectable in particular islet cell populations, but not a direct replication of the 24-hour bulk GSE251911 contrast. Any cell-type claim must account for sparse lncRNA detection, replicate structure, and the possibility that the transcript is not captured in the single-cell 3' assay.
 
 GSE251730 article: Stancill et al., *Function* (2024), DOI: 10.1093/function/zqae015, https://pubmed.ncbi.nlm.nih.gov/38985000/
+
+
+## 8. Newly identified high-priority resource: GSE254985 and MSV000093843
+
+A later, directly relevant study was identified during the expanded audit:
+
+- **GSE254985** — CITE-seq / single-cell RNA-seq from cytokine-treated human donor islets, 48-hour cytokine cocktail; GEO reports nine records representing mRNA, antibody-derived tag (ADT), and hashtag oligo (HTO) libraries. The listed mRNA records include donor 20276 untreated and cytokine-treated samples, plus a 21024 mRNA sample. This is not a large multi-donor paired expression cohort. It is useful for cell-context exploration, but its donor-level replication is limited.
+- The associated peer-reviewed paper is Nanaware et al., *Cell Reports* (2025), DOI: 10.1016/j.celrep.2025.115927, PMID 40684438.
+- Critically, the same paper reports an **MHC immunopeptidomics** study of cytokine-treated human cadaveric islets: six non-diabetic donors, 48-hour exposure to IFN-γ, IL-1β, and TNF-α, and more than 4,300 peptides assigned across 60 MHC molecules. It reports both MHC-I and MHC-II peptide identifications and makes the mass-spectrometry dataset available as **MassIVE MSV000093843**.
+- This resource is potentially much more relevant to the micropeptide hypothesis than the older immunopeptidomics cross-reference described in the original findings log. It must be searched directly for the full SIMALR peptide candidate set, not only exact 15-mer windows: MHC-II ligands can be nested peptides of variable length and may have modifications or sequence variants.
+- The manuscript's previous statement that no SIMALR peptide was found in a public islet immunopeptidomics dataset must be revisited after this newer dataset is searched. Until then, neither a positive nor a negative result should be claimed.
+- The 48-hour cytokine cocktail in this immunopeptidomics study includes TNF-α, IL-1β, and IFN-γ. Do not conflate it with GSE251911's 24-hour IL-1β + IFN-γ condition, which does not list TNF-α.
+
+### Required next analyses
+
+1. Obtain the published supplementary peptide tables and/or MassIVE search-result files, with full provenance and file hashes.
+2. Normalize peptide strings conservatively (uppercase amino-acid sequence; retain modified and unmodified forms as separate records).
+3. Compare all transcript-sense SIMALR-derived ORFs and candidate peptides against observed MHC-I and MHC-II sequences, including nested MHC-II ligands and allowed modifications.
+4. Record the exact sample, HLA allele assignment, peptide-spectrum evidence, FDR/confidence fields, and whether the sequence occurs in isotype/bead controls as well as MHC immunoprecipitates.
+5. Distinguish a sequence match from evidence of a SIMALR translation product: a matching peptide sequence alone does not prove its source protein when the sequence is shared by another protein or database entry.
+6. Reassess any "no natural presentation detected" claim only after this resource and the original dataset have both been audited.
+
+**Source records:** GEO GSE254985; MassIVE MSV000093843; Nanaware et al. 2025, DOI 10.1016/j.celrep.2025.115927.
