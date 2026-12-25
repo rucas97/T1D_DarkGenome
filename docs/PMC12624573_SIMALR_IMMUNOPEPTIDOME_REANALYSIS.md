@@ -49,11 +49,19 @@ The primary Table 5 result therefore includes **zero exact candidate matches amo
 
 The comparison deliberately does not count one-substitution matches as peptide detections. I/L-equivalent and exact 9-mer-core summaries are generated separately by the automated workflow because mass spectrometry cannot ordinarily distinguish leucine from isoleucine by precursor mass alone; those are secondary sequence-equivalence analyses, not exact matches.
 
+## Critical limitation of the original spectral search
+
+The source article's STAR Methods state that raw files were peak-processed with Proteome Discoverer 2.1 and searched with Mascot against UniProt_Human databases downloaded on 08/05/2016 and 04/09/2019. Scaffold then assigned peptide/protein probabilities; the reported FDR threshold was 1%. The described search database was a conventional human protein database, not a custom translation of the SIMALR transcript ORFs.
+
+Consequently, the absence of SIMALR candidates from the published assigned-peptide tables is not a valid test of whether their spectra exist in the raw data. If SIMALR ORFs were absent from the search database, spectra from those products could remain unassigned or be assigned to unrelated candidates. This is the central reason to pursue a targeted re-search rather than interpreting the table-level negative result as evidence against translation.
+
+A rigorous targeted re-search should use a concatenated database containing (i) the exact UniProt human reference release(s) documented by the study, (ii) the nine transcript-sense SIMALR ORFs from the two GENCODE v46 transcript models, (iii) an explicitly justified set of alternative ORFs/contaminants, and (iv) a target-decoy strategy. Search settings should reproduce the study's no-enzyme specificity, precursor/fragment tolerances, and allowed variable modifications as closely as the raw acquisition and conversion permit. The resulting SIMALR-spectrum assignments must be evaluated at peptide-spectrum-match and peptide-level FDR, with manual inspection and uniqueness/source-protein checks. Adding a small number of ORFs can change competition and FDR behavior; a controlled background ORF set and decoys are essential.
+
 ## Interpretation and limitations
 
 This result does **not** demonstrate that SIMALR is untranslated, that SIMALR-derived peptides are never naturally presented, or that the original preprint's historical MassIVE analysis was incorrect.
 
-The present result is narrower: no exact sequence-level evidence for the transcript-sense GENCODE/RefSeq candidate set was found in the published peptide strings inspected here. The published peptide identifications were generated in the context of the source study's search and protein-assignment workflow; unless SIMALR ORFs were represented in its search database, absence from the assigned peptide list cannot exclude an unsearched novel ORF. A targeted re-search of the raw spectra with a documented custom database would be required to address that question directly.
+The present result is narrower: no exact sequence-level evidence for the transcript-sense GENCODE/RefSeq candidate set was found in the published peptide strings inspected here. The published peptide identifications were generated in the context of the source study's search and protein-assignment workflow; unless SIMALR ORFs were represented in its search database, absence from the assigned peptide list cannot exclude an unsearched novel ORF. A targeted re-search of the raw spectra with a documented custom database would be required to address that question directly. The source paper's documented UniProt-only search strategy makes this limitation concrete, rather than merely hypothetical.
 
 Further constraints:
 
