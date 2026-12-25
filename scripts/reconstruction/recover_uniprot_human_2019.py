@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Recover archived human Swiss-Prot sequences near the database date in MassIVE MZID."""
-import argparse, gzip, hashlib, json, urllib.request
+import argparse, gzip, hashlib, json, re, urllib.request
 from pathlib import Path
 
 RELEASES = ["2019_03", "2019_02", "2019_04"]
@@ -38,6 +38,16 @@ def download(url, path):
             if not b: break
             out.write(b); h.update(b); n+=len(b)
     return {"url":final,"bytes":n,"sha256":h.hexdigest()}
+
+def get_index(url):
+    req = urllib.request.Request(url, headers={"User-Agent":"SIMALR-database-provenance/1.0"})
+    try:
+        with urllib.request.urlopen(req, timeout=30) as r:
+            body=r.read(2_000_000).decode("utf-8","replace")
+        links=re.findall(r'href=["\\']([^"\\']+)["\\']',body,re.I)
+        return {"ok":True,"url":url,"links":links[:300],"snippet":body[:6000]}
+    except Exception as e:
+        return {"ok":False,"url":url,"error":f"{type(e).__name__}: {e}"}
 
 def text_open(path):
     return gzip.open(path,"rt",encoding="utf-8",errors="replace") if path.suffix==".gz" else path.open("r",encoding="utf-8",errors="replace")
@@ -81,11 +91,14 @@ def parse_dat(path):
 def main():
     p=argparse.ArgumentParser(description=__doc__); p.add_argument("--outdir",type=Path,required=True); a=p.parse_args()
     a.outdir.mkdir(parents=True,exist_ok=True)
-    report={"target_sequence_count_from_mzid":TARGET_COUNT,"attempts":[],"status":"unresolved"}
+    report={"target_sequence_count_from_mzid":TARGET_COUNT,"attempts":[],"directory_indexes":[],"status":"unresolved"}
     selected=None
     for rel in RELEASES:
         for mirror in MIRRORS:
             base=f"{mirror}/release-{rel}"; can=None; var=None
+            for suffix in ("/", "/knowledgebase/", "/knowledgebase/complete/", "/knowledgebase/taxonomic_divisions/"):
+                report["directory_indexes"].append(get_index(base + suffix))
+            report["release_metalink"] = get_index(base + "/RELEASE.metalink")
             for path in CANONICAL:
                 q=head(f"{base}/{path}")
                 if q["ok"]: can=(path,q); break
