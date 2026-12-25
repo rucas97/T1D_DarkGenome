@@ -30,6 +30,8 @@ def write_params(comet, path, database, precursor_ppm, fragment_tol, threads):
         "mass_type_parent": "1",
         "mass_type_fragment": "1",
         "isotope_error": "0",
+        "min_precursor_charge": "1",
+        "max_precursor_charge": "9",
         "search_enzyme_number": "0",
         "search_enzyme2_number": "0",
         "num_enzyme_termini": "2",
