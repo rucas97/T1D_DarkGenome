@@ -161,19 +161,39 @@ def main():
     fasta_gz = out / "gencode.v46.lncRNA_transcripts.fa.gz"
     gtf_gz = out / "gencode.v46.annotation.gtf.gz"
     refseq = out / "NR_149097.1.fasta"
-    manifest["sources"].append(download(GENCODE_FILES["lncrna_fasta"], fasta_gz))
-    manifest["sources"].append(download(GENCODE_FILES["gtf"], gtf_gz))
-    manifest["sources"].append(download(REFSEQ_FASTA, refseq))
+    # Recover sources independently. A transient GENCODE host failure must not
+    # prevent the independently pinned RefSeq sensitivity analysis from running.
+    download_errors = {}
+    for key, url, destination in [
+        ("gencode_lncRNA_fasta", GENCODE_FILES["lncrna_fasta"], fasta_gz),
+        ("gencode_gtf", GENCODE_FILES["gtf"], gtf_gz),
+        ("refseq_fasta", REFSEQ_FASTA, refseq),
+    ]:
+        try:
+            manifest["sources"].append(download(url, destination))
+        except Exception as exc:
+            download_errors[key] = repr(exc)
 
-    manifest["gencode_simalr_records"] = extract_gene_fasta(
-        fasta_gz, out / "SIMALR_GENCODE_v46.fa", GENE_ID
-    )
-    manifest["gencode_gtf_feature_count"] = extract_gene_gtf(
-        gtf_gz, out / "SIMALR_GENCODE_v46.gtf", GENE_ID
-    )
-    manifest["refseq_records"] = [
-        {"header": h, "length_nt": len(s)} for h, s in fasta_records(refseq)
-    ]
+    if fasta_gz.exists():
+        try:
+            manifest["gencode_simalr_records"] = extract_gene_fasta(
+                fasta_gz, out / "SIMALR_GENCODE_v46.fa", GENE_ID
+            )
+        except Exception as exc:
+            manifest["gencode_fasta_extraction_error"] = repr(exc)
+    if gtf_gz.exists():
+        try:
+            manifest["gencode_gtf_feature_count"] = extract_gene_gtf(
+                gtf_gz, out / "SIMALR_GENCODE_v46.gtf", GENE_ID
+            )
+        except Exception as exc:
+            manifest["gencode_gtf_extraction_error"] = repr(exc)
+    if refseq.exists():
+        manifest["refseq_records"] = [
+            {"header": h, "length_nt": len(s)} for h, s in fasta_records(refseq)
+        ]
+    if download_errors:
+        manifest["download_errors"] = download_errors
 
     if not args.skip_massive:
         try:
