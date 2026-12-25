@@ -100,7 +100,7 @@ jobs:
           find results/comet_simalr_pilot -name "comet.params" -type f -print -exec sed -n '1,180p' {} \; || true
 
       - name: Calculate target-decoy q-values and audit SIMALR candidate PSMs
-        if: success()
+        if: always() && hashFiles('results/comet_simalr_pilot/**/*.pin') != ''
         run: |
           python scripts/reconstruction/score_comet_pin.py \
             --search-dir results/comet_simalr_pilot \
