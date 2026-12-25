@@ -93,3 +93,29 @@ jobs:
             results/immunopeptidomics/
           if-no-files-found: error
           retention-days: 30
+
+  massive-inventory:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out revision branch
+        uses: actions/checkout@v4
+        with:
+          ref: simalr-revision-2027
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Inventory MassIVE MSV000093843 without downloading spectra
+        run: |
+          python scripts/reconstruction/inventory_massive_dataset.py --accession MSV000093843 --outdir data/reference/massive_inventory
+
+      - name: Upload MassIVE inventory
+        uses: actions/upload-artifact@v4
+        with:
+          name: simalr-massive-inventory-${{ github.run_id }}
+          path: data/reference/massive_inventory/
+          if-no-files-found: error
+          retention-days: 30
