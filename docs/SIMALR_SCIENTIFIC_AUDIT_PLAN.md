@@ -197,3 +197,17 @@ Every major result must record:
 6. Proceed to peptide/HLA prediction only after the ORF reference is validated.
 
 Publication positioning is intentionally deferred until the evidence gates are complete. Select the journal target and article type based on the strongest defensible result, not the original hypothesis alone.
+
+
+## Newly prioritized external validation: GSE254985 / MSV000093843
+
+The 2025 Nanaware et al. study (Cell Reports; DOI: 10.1016/j.celrep.2025.115927) reports cytokine-treated human-islet MHC-I/MHC-II immunopeptidomics from six donors and deposits mass-spectrometry data under MassIVE MSV000093843. This is now a priority work package, because it provides a newer direct natural-presentation resource than the earlier cross-reference documented in the original findings log.
+
+Required deliverables:
+- accessioned and hashed supplementary peptide tables / MS search results;
+- sequence-level matching of corrected transcript-sense SIMALR ORFs to observed ligands, including nested MHC-II peptides;
+- sample/allele/control/FDR evidence for each candidate match;
+- source-protein ambiguity analysis;
+- revised positive, negative, or inconclusive natural-presentation conclusion.
+
+Do not interpret a match as proof of SIMALR translation unless the peptide is uniquely attributable to SIMALR and the spectrum / control evidence supports it. Do not preserve a previous "not detected" statement without rechecking this dataset.
