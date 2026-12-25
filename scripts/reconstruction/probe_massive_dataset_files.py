@@ -10,6 +10,7 @@ import argparse
 import hashlib
 import json
 import subprocess
+import time
 import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
@@ -62,20 +63,34 @@ def stream_download(url: str, destination: Path, expected_size: int | None) -> d
         status = "transfer-complete"
     else:
         request = urllib.request.Request(url, headers={"User-Agent": "SIMALR-public-data-audit/1.0"})
-        try:
-            with urllib.request.urlopen(request, timeout=120) as response, temporary.open("wb") as out:
-                status = response.status
-                final_url = response.geturl()
-                content_type = response.headers.get("Content-Type")
-                content_length = response.headers.get("Content-Length")
-                while True:
-                    chunk = response.read(1024 * 1024)
-                    if not chunk:
-                        break
-                    out.write(chunk)
-        except Exception:
+        last_error = None
+        for attempt in range(5):
             temporary.unlink(missing_ok=True)
-            raise
+            try:
+                with urllib.request.urlopen(request, timeout=120) as response, temporary.open("wb") as out:
+                    status = response.status
+                    final_url = response.geturl()
+                    content_type = response.headers.get("Content-Type")
+                    content_length = response.headers.get("Content-Length")
+                    while True:
+                        chunk = response.read(1024 * 1024)
+                        if not chunk:
+                            break
+                        out.write(chunk)
+                last_error = None
+                break
+            except urllib.error.HTTPError as exc:
+                last_error = exc
+                if exc.code not in (429, 500, 502, 503, 504) or attempt == 4:
+                    temporary.unlink(missing_ok=True)
+                    raise
+                time.sleep(5 * (attempt + 1))
+            except Exception:
+                temporary.unlink(missing_ok=True)
+                raise
+        if last_error is not None:
+            temporary.unlink(missing_ok=True)
+            raise last_error
         protocol = "HTTP"
     total = temporary.stat().st_size
     with temporary.open("rb") as handle:
@@ -162,19 +177,28 @@ def probe_raw_range(url: str) -> dict:
         url,
         headers={"User-Agent": "SIMALR-public-data-audit/1.0", "Range": "bytes=0-4095"},
     )
-    with urllib.request.urlopen(request, timeout=30) as response:
-        sample = response.read(4096)
-        return {
-            "probe_type": "HTTP byte range",
-            "http_status": response.status,
-            "content_range": response.headers.get("Content-Range"),
-            "accept_ranges": response.headers.get("Accept-Ranges"),
-            "content_type": response.headers.get("Content-Type"),
-            "bytes_read": len(sample),
-            "sha256_first_4k": hashlib.sha256(sample).hexdigest(),
-            "range_honored": response.status == 206,
-            "succeeded": response.status in (200, 206),
-        }
+    last_error = None
+    for attempt in range(5):
+        try:
+            with urllib.request.urlopen(request, timeout=30) as response:
+                sample = response.read(4096)
+                return {
+                    "probe_type": "HTTP byte range",
+                    "http_status": response.status,
+                    "content_range": response.headers.get("Content-Range"),
+                    "accept_ranges": response.headers.get("Accept-Ranges"),
+                    "content_type": response.headers.get("Content-Type"),
+                    "bytes_read": len(sample),
+                    "sha256_first_4k": hashlib.sha256(sample).hexdigest(),
+                    "range_honored": response.status == 206,
+                    "succeeded": response.status in (200, 206),
+                }
+        except urllib.error.HTTPError as exc:
+            last_error = exc
+            if exc.code not in (429, 500, 502, 503, 504) or attempt == 4:
+                raise
+            time.sleep(5 * (attempt + 1))
+    raise last_error
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
