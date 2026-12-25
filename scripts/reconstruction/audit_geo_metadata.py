@@ -13,7 +13,7 @@ import json
 import re
 from pathlib import Path
 
-SAMPLE_START = re.compile(r"^SAMPLE = (GSM\d+)\s*$")
+SAMPLE_START = re.compile(r"^\^SAMPLE = (GSM\d+)\s*$")
 FIELD = re.compile(r"^!Sample_([^=]+?)\s*=\s?(.*)$")
 
 
