@@ -138,3 +138,8 @@ Comet expects the parameter-file option as a single argument in the form -P/path
 
 
 The four pilot mzIdentML files also specify a 63.998283 Da fragment neutral loss for methionine oxidation. The Comet oxidation entry therefore includes this value in its eighth field. They do not specify fixed cysteine carbamidomethylation; override Comet's default add_C_cysteine value to 0.0. For ppm precursor searches, set precursor_tolerance_type = 0 (MH+ default); the m/z tolerance type is not used for ppm settings.
+
+
+### 6.4 MGF compatibility normalization
+
+The recovered MassIVE MGF files encode PEPMASS as precursor m/z only, without the optional precursor-intensity token. The Comet-specific normalizer adds a neutral placeholder intensity of 1.0 only where that token is absent, removes optional COM/INSTRUMENT/RTINSECONDS metadata, and preserves every TITLE, CHARGE, precursor m/z, and fragment m/z/intensity pair. It writes a per-file SHA-256 manifest. Original MGF files remain unchanged; normalized copies are used only for the Comet run. This is a parser-compatibility transformation, not a change to measured fragment peaks.
