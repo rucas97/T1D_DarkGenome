@@ -101,8 +101,8 @@ A positive candidate PSM would be preliminary evidence only. It would require sp
 ### 6.1 Exact Comet parameter syntax
 
 The Comet 2026.03 parameter format supports the following modification definitions:
-- variable_mod01 = 15.994915 M 0 3 -1 0 0 0.0
-- variable_mod02 = -17.026549 Q 0 1 0 2 0 0.0
+- variable_mod01 = 15.994915 M 0 3 -1 0 0 63.998283
+- variable_mod02 = -17.026548 Q 0 1 0 2 0 0.0
 
 The second line restricts pyroglutamate formation to peptide N-terminal glutamine. The first permits methionine oxidation without a terminal-position restriction.
 
@@ -135,3 +135,6 @@ The four pilot MGF files contain precursor charge states up to 8+. Comet's docum
 ### 6.3 Comet command-line invocation
 
 Comet expects the parameter-file option as a single argument in the form -P/path/to/comet.params, immediately followed by the input MGF path. Do not insert a space between -P and the parameter-file path.
+
+
+The four pilot mzIdentML files also specify a 63.998283 Da fragment neutral loss for methionine oxidation. The Comet oxidation entry therefore includes this value in its eighth field. They do not specify fixed cysteine carbamidomethylation; override Comet's default add_C_cysteine value to 0.0. For ppm precursor searches, set precursor_tolerance_type = 0 (MH+ default); the m/z tolerance type is not used for ppm settings.
