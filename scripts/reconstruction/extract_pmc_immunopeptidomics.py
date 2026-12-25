@@ -96,7 +96,7 @@ def extract_table8(path, sheet_name):
 
 
 def compare(label, observed_records, candidates, outdir):
-    observed = sorted({record[-1] for record in observed_records if record[-1]})
+    observed = sorted({(record[2] if label.startswith("table5_") else record[-1]) for record in observed_records if (record[2] if label.startswith("table5_") else record[-1])})
     candidate_set = set(candidates)
     observed_set = set(observed)
     exact = sorted(candidate_set & observed_set)
