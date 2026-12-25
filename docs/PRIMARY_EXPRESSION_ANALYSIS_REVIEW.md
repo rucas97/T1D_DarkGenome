@@ -58,3 +58,10 @@ A robust SIMALR response in this dataset would support cytokine responsiveness i
 ## 5. Current execution status
 
 The revision branch contains a GEO retrieval script and a SOFT metadata audit script. These have been committed but have **not yet been executed against downloaded GEO files** in this environment. No sample pairing, count-matrix identity, or expression result is currently claimed as independently reproduced.
+
+
+## 6. Legacy per-donor result retained in the repository
+
+The original branch contains `results/tables/SIMALR_per_donor_corrected.csv`, with 19 donor-labelled rows. All 19 reported log2 fold changes are positive; the arithmetic mean of the stored values is approximately +5.0596, with a range of +3.3559 to +6.5034. This numerically accounts for the manuscript's rounded +5.06 summary.
+
+This is a useful reconciliation target, **not an independent reproduction**. The CSV is a derived output and does not establish that the source matrix columns were correctly paired or that the donor labels map correctly to GEO sample records. The reconstructed pipeline must regenerate the table from the public counts and a reviewed sample sheet, then compare donor-by-donor values with this legacy output.
