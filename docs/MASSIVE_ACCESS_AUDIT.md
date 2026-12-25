@@ -160,3 +160,16 @@ Crucially, comparison of all DBSequence records in the four pilot mzIdentML file
 These six sequences are present in the mzIdentML identification records but absent from the human-only 2019_02 FASTA. The original database therefore included at least some auxiliary/contaminant/construct sequences in addition to the human Swiss-Prot set. The 49-sequence total discrepancy is not fully explained; 43 further entries are not accounted for by the six auxiliary sequences observed in this four-file pilot.
 
 **Decision for the pilot search:** use the 2019_02 human FASTA as the closest prior-release human background, add the six MZID-observed auxiliary sequences and a versioned contaminant FASTA, and label the database as a reconstructed proxy. Do not call it the exact original 20190409 FASTA. The original FASTA or a complete list of its additional 49 sequences should still be requested from the study authors if exact reproduction is required.
+
+
+### 7.7 Full GNPS2/MassIVE file inventory recovered
+
+The GNPS2 Datasette filename inventory endpoint returned HTTP 200 and 157 rows for MSV000093843:
+- 52 MGF peak-list files;
+- 52 mzIdentML identification files;
+- 52 vendor RAW files;
+- 1 XML search-parameter file.
+
+The four-file Set1 pilot (DP, DQ, DR, blank) was downloaded from MassIVE with HTTP 200. Each downloaded MGF and mzIdentML file matched the byte size recorded in the inventory. The MGF files contained 1,393, 995, 1,108, and 917 spectra respectively. This confirms that at least these pilot files are publicly retrievable; the remaining 48 MGF/mzIdentML pairs and all 52 RAW files have not yet been bulk-downloaded or independently integrity-checked.
+
+**Scope note:** the initial Comet workflow is a four-MGF pilot, not a full 52-file reanalysis. If the pilot search is technically validated, expand to the relevant islet DR/DQ/DP and matched blank/spleen controls, with W632/class-I files retained as a separate comparison set. Do not generalize pilot results to the entire MassIVE dataset.
