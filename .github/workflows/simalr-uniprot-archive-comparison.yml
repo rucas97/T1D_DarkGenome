@@ -34,7 +34,7 @@ jobs:
       - name: Upload filtered 2019_02 human Swiss-Prot sequences
         uses: actions/upload-artifact@v4
         with:
-          name: simalr-uniprot-swissprot-2019-02-\${{ github.run_id }}
+          name: simalr-uniprot-swissprot-2019-02-${{ github.run_id }}
           path: data/reference/uniprot_2019_02/
           if-no-files-found: error
           retention-days: 30
