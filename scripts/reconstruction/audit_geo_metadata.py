@@ -104,6 +104,7 @@ def main() -> None:
         audit["matrix_checks"].append({
             "file": filename,
             "header_columns": len(header),
+            "matrix_column_names": header,
             "GSM_accessions_in_header": len(header_ids),
             "matched_GSM_accessions": len(matched),
             "unmatched_GSM_accessions": sorted(set(header_ids) - sample_ids),
