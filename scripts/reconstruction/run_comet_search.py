@@ -97,7 +97,9 @@ def main():
         "searches": [],
     }
 
-    mgf_files = sorted(args.mgf_dir.glob("*.MGF"))
+    mgf_files = list(args.mgf_dir.glob("*.MGF"))
+    priority = {"DQ_4": 0, "DR_2": 1, "blank_1": 2, "DP_3": 3}
+    mgf_files.sort(key=lambda p: (next((v for k, v in priority.items() if k in p.name), 99), p.name))
     if not mgf_files:
         raise SystemExit(f"No MGF files found in {args.mgf_dir}")
 
@@ -105,6 +107,7 @@ def main():
         ("mzid_recorded_5ppm_0p025Da", 5, 0.025),
         ("article_method_10ppm_0p05Da", 10, 0.05),
     ]
+    failures = []
     for config_name, precursor_ppm, fragment_tol in configs:
         config_dir = args.outdir / config_name
         config_dir.mkdir(parents=True, exist_ok=True)
@@ -135,10 +138,11 @@ def main():
             }
             manifest["searches"].append(record)
             if proc.returncode != 0:
-                (args.outdir / "comet_run_manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
-                raise RuntimeError(f"Comet failed for {mgf.name} under {config_name}. STDOUT:\n{proc.stdout[-4000:]}\nSTDERR:\n{proc.stderr[-4000:]}")
+                failures.append({"mgf": mgf.name, "config": config_name, "return_code": proc.returncode, "stdout": proc.stdout[-2000:], "stderr": proc.stderr[-2000:]})
     (args.outdir / "comet_run_manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
-    print(json.dumps({"search_count": len(manifest["searches"]), "comet_sha256": manifest["comet_binary_sha256"], "database_sha256": manifest["database_sha256"]}, indent=2))
+    print(json.dumps({"search_count": len(manifest["searches"]), "failures": failures, "comet_sha256": manifest["comet_binary_sha256"], "database_sha256": manifest["database_sha256"]}, indent=2))
+    if failures:
+        raise RuntimeError(f"{len(failures)} Comet search(es) failed; inspect comet_run_manifest.json and per-file logs.")
 
 if __name__ == "__main__":
     main()
