@@ -73,8 +73,13 @@ def extract_ptm(path):
         raw = row[idx] if idx < len(row) else ""
         if not isinstance(raw, str):
             continue
-        pieces = raw.split(".")
-        core = ".".join(pieces[1:-1]) if len(pieces) >= 3 else raw
+        # Flanking residues are delimited by the first/last period; periods
+        # inside parenthesized mass shifts (e.g. +15.99) are not delimiters.
+        core = raw.strip()
+        if re.match(r"^[A-Z]\\.", core):
+            core = core[2:]
+        if re.search(r"\\.[A-Z]$", core):
+            core = core[:-2]
         peptide = normalize(core)
         if peptide:
             records.append((row_number, raw, peptide))
