@@ -64,7 +64,7 @@ def main() -> None:
     for accession, info in ACCESSIONS.items():
         series_dir = root / accession
         soft_url = f"https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc={accession}&targ=self&form=soft"
-        soft_path = series_dir / f"{accession}_family.soft.gz"
+        soft_path = series_dir / f"{accession}_family.soft"
         download(soft_url, soft_path)
         manifest["files"].append({
             "accession": accession,
