@@ -60,9 +60,9 @@ def write_params(comet, path, database, precursor_ppm, fragment_tol, threads):
         if key in updates:
             lines[index] = f"{key} = {updates[key]}"
             found.add(key)
-    for key, value in updates.items():
-        if key not in found:
-            lines.append(f"{key} = {value}")
+    missing_lines = [f"{key} = {value}" for key, value in updates.items() if key not in found]
+    section_index = next((i for i, line in enumerate(lines) if line.strip() == "[COMET_ENZYME_INFO]"), len(lines))
+    lines[section_index:section_index] = missing_lines
     path.write_text("\n".join(lines) + "\n", encoding="utf-8")
     return generated.stdout[-2000:] + generated.stderr[-2000:]
 
