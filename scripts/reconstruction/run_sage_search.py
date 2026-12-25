@@ -56,7 +56,7 @@ def build_config(fasta, mgf_files, output_dir, precursor_ppm, fragment_da):
         "predict_rt": False,
         "min_peaks": 5,
         "max_peaks": 150,
-        "min_matched_peaks": 6,
+        "min_matched_peaks": 4,
         "max_fragment_charge": 3,
         "report_psms": 1,
         "output_directory": str(output_dir.resolve()),
