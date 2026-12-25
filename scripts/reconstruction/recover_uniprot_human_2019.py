@@ -110,8 +110,8 @@ def main():
             fasta=a.outdir/f"SwissProt_Human_{rel}_canonical_plus_isoforms.fasta"
             with fasta.open("w",encoding="utf-8") as out:
                 for h,s in combined:
-                    out.write(h+"\\n")
-                    for i in range(0,len(s),60): out.write(s[i:i+60]+"\\n")
+                    out.write(h+"\n")
+                    for i in range(0,len(s),60): out.write(s[i:i+60]+"\n")
             report.update({"canonical_human_records":len(canonical),"human_varsplic_records":len(isoforms),
                 "combined_sequence_records":len(combined),"matches_mzid_database_sequence_count":len(combined)==TARGET_COUNT,
                 "fasta_path":str(fasta),"fasta_sha256":hashlib.sha256(fasta.read_bytes()).hexdigest(),"status":"recovered"})
