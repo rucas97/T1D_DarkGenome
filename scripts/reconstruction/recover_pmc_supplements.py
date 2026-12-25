@@ -83,7 +83,8 @@ def main() -> int:
     records = []
     missing = set(EXPECTED)
     for prefix in prefixes:
-        metadata_name = prefix.rstrip("/") + ".json"
+        version_prefix = prefix.rstrip("/")
+        metadata_name = f"{prefix}{version_prefix.rsplit('/', 1)[-1]}.json"
         metadata_url = f"{BUCKET}/{urllib.parse.quote(metadata_name, safe='/')}"
         metadata = json.loads(fetch(metadata_url))
         for item in metadata.get("media_urls", []):
