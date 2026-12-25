@@ -111,7 +111,7 @@ def main():
         for mgf in mgf_files:
             local_mgf = (config_dir / mgf.name).resolve()
             shutil.copy2(mgf, local_mgf)
-            command = [str(comet), "-P", str(params), str(local_mgf)]
+            command = [str(comet), f"-P{params}", str(local_mgf)]
             proc = subprocess.run(command, cwd=config_dir, capture_output=True, text=True)
             log_path = (config_dir / f"{mgf.stem}.comet.log").resolve()
             log_path.write_text(
