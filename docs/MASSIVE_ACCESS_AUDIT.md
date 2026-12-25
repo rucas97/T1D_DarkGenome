@@ -68,7 +68,7 @@ The dataset-cache rows report file_processed=No, zero parsed spectra_ms1/spectra
 ### 7.1 Files downloaded and integrity checked
 
 A controlled download through the MassIVE/ProteoSAFe route recovered:
-- ccms_parameters/params.xml: 35,670 bytes; SHA-256 a38727937a0de91f3763b44c2e2aaa58f6853345de99f95737b995ae52c2ea85dedc.
+- ccms_parameters/params.xml: 35,670 bytes; SHA-256 a38727937a0de91f3763b44c2e2aaa58f6853617fb9873b995ae52c2ea85dedc.
 - peak/20201202_Lumos_Stern_Islet_Set1_DR_2.mzid_20201202_Lumos_Stern_Islet_Set1_DR_2.MGF: 1,760,948 bytes; SHA-256 7fc82b6ab297a87822cd681225a1f4196aa7dbd861c38a861ccb402a169c1914. It contains 1,393 balanced BEGIN IONS / END IONS blocks and is a valid MS/MS peak-list input.
 - library/20201202_Lumos_Stern_Islet_Set1_blank_1.mzid: 4,090,107 bytes; SHA-256 53f9ab0684d2bb52dd2758b03b0199df269020bc95c189b83b64773b78da61e2.
 
