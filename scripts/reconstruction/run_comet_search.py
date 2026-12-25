@@ -75,6 +75,8 @@ def main():
     parser.add_argument("--threads", type=int, default=2)
     args = parser.parse_args()
 
+    args.outdir = args.outdir.resolve()
+    args.mgf_dir = args.mgf_dir.resolve()
     args.outdir.mkdir(parents=True, exist_ok=True)
     comet = args.comet.resolve()
     database = args.database.resolve()
@@ -100,14 +102,14 @@ def main():
     for config_name, precursor_ppm, fragment_tol in configs:
         config_dir = args.outdir / config_name
         config_dir.mkdir(parents=True, exist_ok=True)
-        params = config_dir / "comet.params"
+        params = (config_dir / "comet.params").resolve()
         generated_params_log = write_params(comet, params, database, precursor_ppm, fragment_tol, args.threads)
         for mgf in mgf_files:
-            local_mgf = config_dir / mgf.name
+            local_mgf = (config_dir / mgf.name).resolve()
             shutil.copy2(mgf, local_mgf)
             command = [str(comet), "-P", str(params), str(local_mgf)]
             proc = subprocess.run(command, cwd=config_dir, capture_output=True, text=True)
-            log_path = config_dir / f"{mgf.stem}.comet.log"
+            log_path = (config_dir / f"{mgf.stem}.comet.log").resolve()
             log_path.write_text(
                 "COMMAND: " + " ".join(command) + "\n\nSTDOUT:\n" + proc.stdout + "\n\nSTDERR:\n" + proc.stderr,
                 encoding="utf-8",
