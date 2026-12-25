@@ -38,6 +38,21 @@ ACCESSIONS = {
         "files": [],
         "purpose": "separate single-cell human-islet cytokine study; metadata only",
     },
+    "GSE254985": {
+        "bucket": "GSE254nnn",
+        "files": [],
+        "purpose": "CITE-seq human islets and associated cytokine-stressed immunopeptidomics study; metadata only",
+    },
+    "GSE255255": {
+        "bucket": "GSE255nnn",
+        "files": [],
+        "purpose": "sorted human beta-cell RNA-seq from T1D and non-diabetic donors; metadata only",
+    },
+    "GSE121863": {
+        "bucket": "GSE12nnn",
+        "files": [],
+        "purpose": "sorted human beta-cell RNA-seq from T1D and non-diabetic donors; metadata only",
+    },
 }
 
 
@@ -109,7 +124,7 @@ def main() -> None:
 
     selected = ["GSE251911"]
     if args.include_contextual_series:
-        selected.extend(["GSE235683", "GSE251730"])
+        selected.extend(["GSE235683", "GSE251730", "GSE254985", "GSE255255", "GSE121863"])
 
     for accession in selected:
         info = ACCESSIONS[accession]
