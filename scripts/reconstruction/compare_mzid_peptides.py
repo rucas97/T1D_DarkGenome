@@ -109,9 +109,7 @@ def compare(candidates, observed):
     observed = set(observed)
     exact = sorted(candidates & observed)
     substring_pairs = sorted((candidate, peptide) for candidate in candidates for peptide in observed if len(candidate) <= len(peptide) and candidate in peptide)
-    il_candidates = {il_norm(x): x for x in candidates}
-    il_observed = {il_norm(x): x for x in observed}
-    il_full = sorted((il_candidates[key], il_observed[key]) for key in il_candidates.keys() & il_observed.keys())
+    il_full = sorted((candidate, peptide) for candidate in candidates for peptide in observed if il_norm(candidate) == il_norm(peptide))
     il_substrings = []
     for candidate in candidates:
         c = il_norm(candidate)
