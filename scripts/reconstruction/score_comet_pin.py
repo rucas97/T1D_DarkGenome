@@ -124,7 +124,7 @@ def main():
     if manifest_path.exists():
         manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
         successful = {
-            (item["config"], Path(item["mgf"]).name)
+            (item["config"], Path(item["mgf"]).stem)
             for item in manifest.get("searches", [])
             if item.get("return_code") == 0
         }
