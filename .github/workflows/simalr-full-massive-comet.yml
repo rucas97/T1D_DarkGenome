@@ -48,7 +48,8 @@ jobs:
           mgfs = sorted({r["filepath"] for r in rows if r.get("filepath","").lower().endswith(".mgf")})
           if len(mgfs) != 52:
               raise SystemExit(f"Expected 52 MGF inventory entries; found {len(mgfs)}")
-          matrix = [{"id":str(i+1),"filepath":p,"filename":p.rsplit("/",1)[-1]} for i,p in enumerate(mgfs)]
+          size_by_path = {r["filepath"]:int(r["size"]) for r in rows if r.get("filepath","").lower().endswith(".mgf")}
+matrix = [{"id":str(i+1),"filepath":p,"filename":p.rsplit("/",1)[-1],"size":size_by_path[p]} for i,p in enumerate(mgfs)]
           with open("artifacts/search_database/mgf_matrix.json","w") as f:
               json.dump(matrix,f,indent=2)
           print(json.dumps({"mgf_files":len(mgfs),"total_expected_bytes":sum(int(r["size"]) for r in rows if r.get("filepath","").lower().endswith(".mgf"))}))
@@ -68,7 +69,7 @@ jobs:
     timeout-minutes: 45
     strategy:
       fail-fast: false
-      max-parallel: 4
+      max-parallel: 2
       matrix:
         include: ${{ fromJSON(needs.prepare.outputs.mgf_matrix) }}
     name: MGF ${{ matrix.id }} - ${{ matrix.filename }}
@@ -85,29 +86,45 @@ jobs:
       - name: Download public MassIVE MGF and verify inventory size
         env:
           MGF_PATH: ${{ matrix.filepath }}
+          MGF_SIZE: ${{ matrix.size }}
         run: |
           python - <<'PY'
-          import csv, os, urllib.parse, urllib.request
+          import os, time, urllib.error, urllib.parse, urllib.request
           accession="MSV000093843"
           path=os.environ["MGF_PATH"]
-          inv="https://datasetcache.gnps2.org/datasette/database/filename.csv?_size=max&dataset__exact="+accession
-          req=urllib.request.Request(inv,headers={"User-Agent":"SIMALR-public-data-audit/1.0"})
-          with urllib.request.urlopen(req,timeout=90) as r: rows=list(csv.DictReader(r.read().decode("utf-8-sig").splitlines()))
-          match=next((x for x in rows if x["filepath"]==path),None)
-          if match is None: raise SystemExit("MGF path absent from live public inventory")
+          expected=int(os.environ["MGF_SIZE"])
           rel=urllib.parse.quote("f."+accession+"/"+path,safe="")
           url="https://massive.ucsd.edu/ProteoSAFe/DownloadResultFile?forceDownload=true&file="+rel
-          req=urllib.request.Request(url,headers={"User-Agent":"SIMALR-MassIVE-public-reconstruction/1.0"})
           os.makedirs("artifacts/raw",exist_ok=True)
           out="artifacts/raw/"+os.path.basename(path)
-          with urllib.request.urlopen(req,timeout=180) as r, open(out,"wb") as f:
-              while True:
-                  b=r.read(1024*1024)
-                  if not b: break
-                  f.write(b)
-          expected=int(match["size"]); actual=os.path.getsize(out)
-          if actual!=expected: raise SystemExit(f"Size mismatch: {actual} != {expected}")
-          print({"filepath":path,"bytes":actual,"inventory_size_verified":True})
+          last_error=None
+          for attempt in range(10):
+              try:
+                  req=urllib.request.Request(url,headers={"User-Agent":"SIMALR-MassIVE-public-reconstruction/1.0","Accept":"application/octet-stream"})
+                  with urllib.request.urlopen(req,timeout=240) as r, open(out,"wb") as f:
+                      while True:
+                          b=r.read(1024*1024)
+                          if not b: break
+                          f.write(b)
+                  actual=os.path.getsize(out)
+                  if actual!=expected:
+                      raise RuntimeError(f"Size mismatch: {actual} != {expected}")
+                  print({"filepath":path,"bytes":actual,"inventory_size_verified":True,"attempt":attempt+1})
+                  break
+              except urllib.error.HTTPError as e:
+                  last_error=e
+                  if e.code not in (429,500,502,503,504) or attempt==9: raise
+                  delay=min(180,15*(2**attempt))
+                  print(f"MassIVE HTTP {e.code}; retry {attempt+1}/9 after {delay}s")
+                  time.sleep(delay)
+              except (urllib.error.URLError, TimeoutError) as e:
+                  last_error=e
+                  if attempt==9: raise
+                  delay=min(180,15*(2**attempt))
+                  print(f"MassIVE network error; retry {attempt+1}/9 after {delay}s: {e}")
+                  time.sleep(delay)
+          else:
+              raise SystemExit(f"Download failed after retries: {last_error}")
           PY
       - name: Normalize MGF without changing fragment peaks
         run: |
