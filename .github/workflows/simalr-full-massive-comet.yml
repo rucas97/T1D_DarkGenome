@@ -52,7 +52,7 @@ jobs:
           with open("artifacts/search_database/mgf_matrix.json","w") as f:
               json.dump(matrix,f,indent=2)
           print(json.dumps({"mgf_files":len(mgfs),"total_expected_bytes":sum(int(r["size"]) for r in rows if r.get("filepath","").lower().endswith(".mgf"))}))
-          with open("$GITHUB_OUTPUT","a") as f:
+          with open(__import__("os").environ["GITHUB_OUTPUT"],"a") as f:
               f.write("mgf_matrix="+json.dumps(matrix,separators=(",",":"))+"\n")
           PY
       - name: Upload reusable search database and inventory
