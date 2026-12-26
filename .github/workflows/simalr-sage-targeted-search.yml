@@ -1,0 +1,122 @@
+name: SIMALR independent Sage spectral search
+
+on:
+  push:
+    branches:
+      - simalr-revision-2027
+    paths:
+      - ".github/workflows/simalr-sage-targeted-search.yml"
+      - "scripts/reconstruction/run_sage_search.py"
+      - "scripts/reconstruction/normalize_mgf_for_comet.py"
+      - "scripts/reconstruction/compare_mzid_peptides.py"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  targeted-sage-search:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        mgf_file:
+          - "20201202_Lumos_Stern_Islet_Set1_DP_3.mzid_20201202_Lumos_Stern_Islet_Set1_DP_3.MGF"
+          - "20201202_Lumos_Stern_Islet_Set1_DQ_4.mzid_20201202_Lumos_Stern_Islet_Set1_DQ_4.MGF"
+          - "20201202_Lumos_Stern_Islet_Set1_DR_2.mzid_20201202_Lumos_Stern_Islet_Set1_DR_2.MGF"
+          - "20201202_Lumos_Stern_Islet_Set1_blank_1.mzid_20201202_Lumos_Stern_Islet_Set1_blank_1.MGF"
+    steps:
+      - name: Check out revision branch
+        uses: actions/checkout@v4
+        with:
+          ref: simalr-revision-2027
+
+      - name: Download MassIVE MGF and mzIdentML pilot artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: simalr-massive-inventory-51861095869
+          path: artifacts/massive
+          run-id: 51861095869
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Download GENCODE v46 transcript and ORF reconstruction artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: simalr-public-reconstruction-51861095869
+          path: artifacts/reference
+          run-id: 51861095869
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Download verified combined target-decoy search database
+        uses: actions/download-artifact@v4
+        with:
+          name: simalr-comet-targeted-pilot-51864702132
+          path: artifacts/comet
+          run-id: 51864702132
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Verify shared search database checksum
+        run: |
+          python - <<'PY'
+          import hashlib
+          from pathlib import Path
+          p = Path("artifacts/comet/data/reference/comet_database/SIMALR_target_decoy_search_targets.fasta")
+          h = hashlib.sha256(p.read_bytes()).hexdigest()
+          expected = "e54fea948b08c77a195deb9db5b77cd71789bf57db1bdc5de209ae5f50312eca"
+          print({"database": str(p), "sha256": h, "expected": expected})
+          if h != expected:
+              raise SystemExit("Shared target-decoy database checksum mismatch")
+          PY
+
+      - name: Compare original MZID pass-threshold peptides with SIMALR candidates
+        run: |
+          python scripts/reconstruction/compare_mzid_peptides.py \
+            --mzid-dir artifacts/massive/massive_inventory/probe/files/library \
+            --candidate-peptides artifacts/reference/results/immunopeptidomics/SIMALR_GENCODE_v46_8_15mers.tsv \
+            --outdir results/mzid_simalr_comparison
+
+      - name: Normalize MGF files while preserving measured fragment peaks
+        run: |
+          python scripts/reconstruction/normalize_mgf_for_comet.py \
+            --input-dir artifacts/massive/massive_inventory/probe/files/peak \
+            --outdir artifacts/normalized_mgf
+
+      - name: Download and verify Sage Linux binary
+        run: |
+          mkdir -p tools/sage
+          curl --fail --location --retry 5 --retry-delay 5 --retry-all-errors \
+            https://github.com/lazear/sage/releases/download/v0.14.7/sage-v0.14.7-x86_64-unknown-linux-gnu.tar.gz \
+            --output tools/sage/sage-v0.14.7.tar.gz
+          sha256sum tools/sage/sage-v0.14.7.tar.gz | tee tools/sage/SHA256SUMS.txt
+          tar -xzf tools/sage/sage-v0.14.7.tar.gz -C tools/sage
+          SAGE_BIN="$(find tools/sage -type f -name sage | head -n 1)"
+          test -n "$SAGE_BIN"
+          chmod +x "$SAGE_BIN"
+          "$SAGE_BIN" --version
+          echo "SAGE_BIN=$SAGE_BIN" >> "$GITHUB_ENV"
+
+      - name: Run isolated Sage searches for ${{ matrix.mgf_file }}
+        run: |
+          python scripts/reconstruction/run_sage_search.py \
+            --sage "$SAGE_BIN" \
+            --fasta artifacts/comet/data/reference/comet_database/SIMALR_target_decoy_search_targets.fasta \
+            --mgf-dir artifacts/normalized_mgf \
+            --mgf-file "${{ matrix.mgf_file }}" \
+            --outdir results/sage_simalr_pilot \
+            --threads 1
+
+      - name: Upload SIMALR Sage pilot search and database audit
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: simalr-sage-targeted-pilot-${{ matrix.mgf_file }}-${{ github.run_id }}
+          path: |
+            results/sage_simalr_pilot/
+            results/mzid_simalr_comparison/
+            artifacts/normalized_mgf/mgf_normalization_manifest.json
+            tools/sage/SHA256SUMS.txt
+          if-no-files-found: warn
+          retention-days: 30

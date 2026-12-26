@@ -1,0 +1,202 @@
+%PDF-1.4
+%ASCII-ONLY
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R 5 0 R 7 0 R 9 0 R 11 0 R] /Count 5 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 13 0 R >> >> /Contents 4 0 R >>
+endobj
+4 0 obj
+<< /Length 2400 >>
+stream
+BT /F1 13 Tf 48 790 Td (SIMALR \(LINC02528\) at the 6q23 autoimmune susceptibility locus) Tj ET
+BT /F1 13 Tf 48 770 Td (Transcript-level reconstruction and evaluation of candidate micropeptides in type 1 diabetes) Tj ET
+BT /F1 9 Tf 48 750 Td (DRAFT FOR SCIENTIFIC AND AUTHOR REVIEW - NOT SUBMISSION-READY) Tj ET
+BT /F1 9 Tf 48 736 Td ([AUTHOR LIST AND AFFILIATIONS TO BE RECONCILED WITH VERSION 1]) Tj ET
+BT /F1 9 Tf 48 714 Td (ABSTRACT) Tj ET
+BT /F1 9 Tf 48 700 Td (Background: SIMALR \(LINC02528\) is a long non-coding RNA previously characterized in) Tj ET
+BT /F1 9 Tf 48 686 Td (human macrophages and located within the 6q23 autoimmune susceptibility region. An) Tj ET
+BT /F1 9 Tf 48 672 Td (earlier preprint proposed that SIMALR-derived micropeptides might contribute to HLA) Tj ET
+BT /F1 9 Tf 48 658 Td (class II antigen presentation in type 1 diabetes \(T1D\). We reassessed transcript) Tj ET
+BT /F1 9 Tf 48 644 Td (references, candidate open reading frames \(ORFs\), and published islet peptide evidence.) Tj ET
+BT /F1 9 Tf 48 622 Td (Methods: RefSeq NR_149097.1 and GENCODE v46 SIMALR transcripts were evaluated.) Tj ET
+BT /F1 9 Tf 48 608 Td (Transcript-oriented cDNA sequences were scanned in three frames for complete ATG-to-) Tj ET
+BT /F1 9 Tf 48 594 Td (first-in-frame-stop ORFs of at least eight amino acids. Overlapping 8-15-aa windows) Tj ET
+BT /F1 9 Tf 48 580 Td (were compared with normalized peptide sequences in supplementary tables from a) Tj ET
+BT /F1 9 Tf 48 566 Td (published cytokine-stressed human-islet immunopeptidomics study.) Tj ET
+BT /F1 9 Tf 48 544 Td (Results: GENCODE v46 yielded nine candidate ORFs and 962 unique overlapping 8-15-aa) Tj ET
+BT /F1 9 Tf 48 530 Td (sequences. RefSeq yielded five ORFs and 422 unique sequences, all represented in the) Tj ET
+BT /F1 9 Tf 48 516 Td (GENCODE set. No exact full-sequence, contiguous-subsequence, I/L-equivalent, or exact) Tj ET
+BT /F1 9 Tf 48 502 Td (9-mer-core matches were detected against the published peptide tables inspected.) Tj ET
+BT /F1 9 Tf 48 488 Td (This is a comparison against assigned peptide strings, not a raw-spectrum re-search.) Tj ET
+BT /F1 9 Tf 48 466 Td (Conclusion: Available evidence does not support the proposed micropeptide-mediated) Tj ET
+BT /F1 9 Tf 48 452 Td (antigen hypothesis. The hypothesis remains unsubstantiated, not definitively disproven.) Tj ET
+BT /F1 8 Tf 500 28 Td (1 / 5) Tj ET
+endstream
+endobj
+5 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 13 0 R >> >> /Contents 6 0 R >>
+endobj
+6 0 obj
+<< /Length 2335 >>
+stream
+BT /F1 9 Tf 48 790 Td (INTRODUCTION) Tj ET
+BT /F1 9 Tf 48 776 Td (Short ORFs occur in many long non-coding RNAs. Their presence does not establish) Tj ET
+BT /F1 9 Tf 48 762 Td (translation, stable peptide production, processing, natural HLA presentation, or) Tj ET
+BT /F1 9 Tf 48 748 Td (T-cell recognition. Each of these is a separate evidentiary step.) Tj ET
+BT /F1 9 Tf 48 726 Td (SIMALR, also annotated as LINC02528, lies in the 6q23 region containing the autoimmune-) Tj ET
+BT /F1 9 Tf 48 712 Td (associated TNFAIP3 locus. Cynn et al. characterized SIMALR in human macrophages and) Tj ET
+BT /F1 9 Tf 48 698 Td (linked it to macrophage survival through NTN1. This provides biological context but) Tj ET
+BT /F1 9 Tf 48 684 Td (does not establish the cell of origin in bulk islet datasets or a causal T1D role.) Tj ET
+BT /F1 9 Tf 48 662 Td (METHODS) Tj ET
+BT /F1 9 Tf 48 648 Td (Transcript references: SIMALR is HGNC:53554, Ensembl ENSG00000226004, NCBI Gene) Tj ET
+BT /F1 9 Tf 48 634 Td (105378020. RefSeq NR_149097.1 is 575 nt. GENCODE v46 includes ENST00000417932.1) Tj ET
+BT /F1 9 Tf 48 620 Td (\(SIMALR-201; 573 nt\) and ENST00000689325.1 \(SIMALR-202; 359 nt\). Transcript FASTA) Tj ET
+BT /F1 9 Tf 48 606 Td (sequences are already oriented 5-prime to 3-prime in transcript direction. The) Tj ET
+BT /F1 9 Tf 48 592 Td (negative genomic strand does not justify reverse-complementing transcript cDNA.) Tj ET
+BT /F1 9 Tf 48 570 Td (ORF enumeration: each transcript was scanned in its three transcript-sense frames.) Tj ET
+BT /F1 9 Tf 48 556 Td (Candidates began with ATG, ended at the first in-frame TAA, TAG, or TGA, and encoded) Tj ET
+BT /F1 9 Tf 48 542 Td (at least eight amino acids. Nested ATG starts were retained. Stop codons were included) Tj ET
+BT /F1 9 Tf 48 528 Td (in nucleotide end coordinates but excluded from peptide sequences.) Tj ET
+BT /F1 9 Tf 48 506 Td (Peptide matching: overlapping 8-15-aa windows were compared with normalized strings) Tj ET
+BT /F1 9 Tf 48 492 Td (in Nanaware et al. \(Cell Reports, 2025; DOI 10.1016/j.celrep.2025.115927\). Matching) Tj ET
+BT /F1 9 Tf 48 478 Td (modes were exact full sequence, contiguous subsequence, I/L equivalence, and exact) Tj ET
+BT /F1 9 Tf 48 464 Td (9-mer core. This was not a re-search of raw mass-spectrometry spectra.) Tj ET
+BT /F1 8 Tf 500 28 Td (2 / 5) Tj ET
+endstream
+endobj
+7 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 13 0 R >> >> /Contents 8 0 R >>
+endobj
+8 0 obj
+<< /Length 2599 >>
+stream
+BT /F1 9 Tf 48 790 Td (RESULTS) Tj ET
+BT /F1 9 Tf 48 776 Td (Transcript models and ORFs: the GENCODE v46 transcript-sense screen identified nine) Tj ET
+BT /F1 9 Tf 48 762 Td (complete candidate ORFs of at least eight amino acids: five in SIMALR-201 and four) Tj ET
+BT /F1 9 Tf 48 748 Td (in SIMALR-202. The 1,170 overlapping 8-15-aa windows represented 962 unique) Tj ET
+BT /F1 9 Tf 48 734 Td (sequences. SIMALR-201 contributed 594 windows and 422 unique sequences; SIMALR-202) Tj ET
+BT /F1 9 Tf 48 720 Td (contributed 576 windows and 576 unique sequences.) Tj ET
+BT /F1 9 Tf 48 698 Td (The independent RefSeq NR_149097.1 screen identified five ORFs and 594 windows) Tj ET
+BT /F1 9 Tf 48 684 Td (representing 422 unique sequences. All RefSeq candidate windows were represented) Tj ET
+BT /F1 9 Tf 48 670 Td (within the GENCODE set. These are computational candidates, not translation evidence.) Tj ET
+BT /F1 9 Tf 48 648 Td (Published peptide-table comparison: the GENCODE set was compared with 521 unique) Tj ET
+BT /F1 9 Tf 48 634 Td (HLA-DR sequences, 55 HLA-DP, 190 HLA-DQ, 3,573 MHC-I, 742 combined MHC-II, 948) Tj ET
+BT /F1 9 Tf 48 620 Td (PTM-normalized sequences, 1,111 sequences in an additional figure-associated table,) Tj ET
+BT /F1 9 Tf 48 606 Td (and 553 HPAP-eluted sequences. No matches were detected under any of the four) Tj ET
+BT /F1 9 Tf 48 592 Td (matching modes. The RefSeq set likewise produced zero matches.) Tj ET
+BT /F1 9 Tf 48 570 Td (INTERPRETATION LIMIT) Tj ET
+BT /F1 9 Tf 48 556 Td (The source study's assigned peptide tables reflect its search database and workflow.) Tj ET
+BT /F1 9 Tf 48 542 Td (The search database was not documented as containing SIMALR ORFs. A novel ORF absent) Tj ET
+BT /F1 9 Tf 48 528 Td (from that database cannot be assigned as a SIMALR product in the identified-peptide) Tj ET
+BT /F1 9 Tf 48 514 Td (list. Zero matches therefore cannot establish absence of translation or presentation.) Tj ET
+BT /F1 9 Tf 48 492 Td (EXPRESSION PROVENANCE) Tj ET
+BT /F1 9 Tf 48 478 Td (The repository contains a legacy 19-donor table with all positive SIMALR log2 fold) Tj ET
+BT /F1 9 Tf 48 464 Td (changes \(mean approximately +5.06; range approximately +3.36 to +6.50\). The original) Tj ET
+BT /F1 9 Tf 48 450 Td (preprint also reported a DESeq2 coefficient of +6.31 and adjusted p = 2.9e-45.) Tj ET
+BT /F1 9 Tf 48 436 Td (These are archived historical outputs only. Sample mapping, pairing, filtering, and) Tj ET
+BT /F1 9 Tf 48 422 Td (annotation assumptions remain unresolved; raw-count reconstruction is incomplete.) Tj ET
+BT /F1 8 Tf 500 28 Td (3 / 5) Tj ET
+endstream
+endobj
+9 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 13 0 R >> >> /Contents 10 0 R >>
+endobj
+10 0 obj
+<< /Length 3077 >>
+stream
+BT /F1 9 Tf 48 790 Td (DISCUSSION) Tj ET
+BT /F1 9 Tf 48 776 Td (This reassessment changes the interpretation of the proposed SIMALR micropeptide) Tj ET
+BT /F1 9 Tf 48 762 Td (hypothesis. The transcript reference and candidate ORFs can be reconstructed in a) Tj ET
+BT /F1 9 Tf 48 748 Td (biologically appropriate orientation. The earlier six-frame strategy included) Tj ET
+BT /F1 9 Tf 48 734 Td (reverse-complement candidates that should not be interpreted as SIMALR translation) Tj ET
+BT /F1 9 Tf 48 720 Td (products without an independently supported antisense transcript.) Tj ET
+BT /F1 9 Tf 48 698 Td (ORF presence is not evidence of translation. The absence of candidate strings from) Tj ET
+BT /F1 9 Tf 48 684 Td (the published peptide tables is a reproducible sequence-level negative result, but) Tj ET
+BT /F1 9 Tf 48 670 Td (its scope is limited by the source study's database. It cannot exclude unsearched) Tj ET
+BT /F1 9 Tf 48 656 Td (novel ORFs in raw spectra and cannot substitute for a custom-database spectral search) Tj ET
+BT /F1 9 Tf 48 642 Td (with validated target-decoy control and peptide- and PSM-level false-discovery rates.) Tj ET
+BT /F1 9 Tf 48 620 Td (The evidence does not establish natural translation, HLA class II presentation,) Tj ET
+BT /F1 9 Tf 48 606 Td (T-cell recognition, or a T1D-specific autoantigen role. Predicted HLA binding, if) Tj ET
+BT /F1 9 Tf 48 592 Td (performed, would remain computational prioritization and would not bridge these gaps.) Tj ET
+BT /F1 9 Tf 48 570 Td (SIMALR's prior macrophage characterization remains relevant background. Bulk-islet) Tj ET
+BT /F1 9 Tf 48 556 Td (expression cannot identify the producing cell type. Cytokine responsiveness in an) Tj ET
+BT /F1 9 Tf 48 542 Td (ex-vivo experiment would not establish T1D specificity, macrophage origin, or) Tj ET
+BT /F1 9 Tf 48 528 Td (causality at the TNFAIP3 risk locus.) Tj ET
+BT /F1 9 Tf 48 506 Td (LIMITATIONS) Tj ET
+BT /F1 9 Tf 48 492 Td (First, the expression reanalysis requires a checked sample sheet and rerun from public) Tj ET
+BT /F1 9 Tf 48 478 Td (counts before numerical estimates can be called independently reproduced. Second,) Tj ET
+BT /F1 9 Tf 48 464 Td (the peptide comparison uses published assigned strings, not raw spectra. Third,) Tj ET
+BT /F1 9 Tf 48 450 Td (RefSeq and GENCODE annotations were analyzed separately. Fourth, the ORF definition) Tj ET
+BT /F1 9 Tf 48 436 Td (excludes non-AUG initiation and does not assess ribosome occupancy or translation.) Tj ET
+BT /F1 9 Tf 48 422 Td (Fifth, cell of origin, natural presentation, immunogenicity, and genetic causality) Tj ET
+BT /F1 9 Tf 48 408 Td (remain unestablished.) Tj ET
+BT /F1 9 Tf 48 386 Td (CONCLUSION) Tj ET
+BT /F1 9 Tf 48 372 Td (The proposed micropeptide-mediated antigen hypothesis is not supported by the) Tj ET
+BT /F1 9 Tf 48 358 Td (evidence currently available and analyzed here. It remains an open, unsubstantiated) Tj ET
+BT /F1 9 Tf 48 344 Td (hypothesis; these data do not prove that SIMALR can never be translated or presented.) Tj ET
+BT /F1 8 Tf 500 28 Td (4 / 5) Tj ET
+endstream
+endobj
+11 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 13 0 R >> >> /Contents 12 0 R >>
+endobj
+12 0 obj
+<< /Length 2415 >>
+stream
+BT /F1 9 Tf 48 790 Td (DATA AND CODE AVAILABILITY) Tj ET
+BT /F1 9 Tf 48 776 Td (Code and versioned project records: https://github.com/rucas97/T1D_DarkGenome/tree/simalr-revision-2027) Tj ET
+BT /F1 9 Tf 48 762 Td (Pinned transcript references, derived ORF tables, peptide-comparison summaries,) Tj ET
+BT /F1 9 Tf 48 748 Td (scripts, tests, audit documents, and historical figure exports are organized in the) Tj ET
+BT /F1 9 Tf 48 734 Td (repository. Third-party raw files are not redistributed unless permitted by their) Tj ET
+BT /F1 9 Tf 48 720 Td (licence. Exact GEO sample-sheet reconstruction remains outstanding.) Tj ET
+BT /F1 9 Tf 48 698 Td (DECLARATIONS - COMPLETE BEFORE SUBMISSION) Tj ET
+BT /F1 9 Tf 48 684 Td (Author contributions: [RECONCILE WITH VERSION 1]) Tj ET
+BT /F1 9 Tf 48 670 Td (Funding: [CONFIRM]) Tj ET
+BT /F1 9 Tf 48 656 Td (Competing interests: [CONFIRM]) Tj ET
+BT /F1 9 Tf 48 642 Td (Ethics approval / consent: [CONFIRM SOURCE-STUDY POSITION]) Tj ET
+BT /F1 9 Tf 48 628 Td (Acknowledgements: [CONFIRM]) Tj ET
+BT /F1 9 Tf 48 614 Td (Corresponding author: [CONFIRM EMAIL AND AFFILIATION]) Tj ET
+BT /F1 9 Tf 48 592 Td (REFERENCES) Tj ET
+BT /F1 9 Tf 48 578 Td (1. Cynn E, Li DY, O'Reilly ME, et al. Human Macrophage Long Intergenic Noncoding) Tj ET
+BT /F1 9 Tf 48 564 Td (RNA, SIMALR, Suppresses Inflammatory Macrophage Apoptosis via NTN1 \(Netrin-1\).) Tj ET
+BT /F1 9 Tf 48 550 Td (Arterioscler Thromb Vasc Biol. 2023;43\(2\):286-299. DOI: 10.1161/ATVBAHA.122.318353.) Tj ET
+BT /F1 9 Tf 48 528 Td (2. Nanaware PP, et al. The antigen presentation landscape of cytokine-stressed human) Tj ET
+BT /F1 9 Tf 48 514 Td (pancreatic islets. Cell Reports. 2025. DOI: 10.1016/j.celrep.2025.115927.) Tj ET
+BT /F1 9 Tf 48 492 Td (3. Sokolowski et al. Full citation for GSE251911 source study to be verified.) Tj ET
+BT /F1 9 Tf 48 478 Td (4. GENCODE v46. https://www.gencodegenes.org/human/release_46.html) Tj ET
+BT /F1 9 Tf 48 464 Td (5. NCBI RefSeq NR_149097.1. https://www.ncbi.nlm.nih.gov/nuccore/NR_149097.1) Tj ET
+BT /F1 9 Tf 48 442 Td (VERSION NOTE) Tj ET
+BT /F1 9 Tf 48 428 Td (This is a draft reconstruction, not a line-by-line V1 revision. Recover the exact) Tj ET
+BT /F1 9 Tf 48 414 Td (Research Square V1 PDF and reconcile author metadata, citations, figures, and) Tj ET
+BT /F1 9 Tf 48 400 Td (expression methods before uploading a replacement version.) Tj ET
+BT /F1 8 Tf 500 28 Td (5 / 5) Tj ET
+endstream
+endobj
+13 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+xref
+0 14
+0000000000 65535 f 
+0000000021 00000 n 
+0000000070 00000 n 
+0000000152 00000 n 
+0000000279 00000 n 
+0000002730 00000 n 
+0000002857 00000 n 
+0000005243 00000 n 
+0000005370 00000 n 
+0000008020 00000 n 
+0000008148 00000 n 
+0000011277 00000 n 
+0000011406 00000 n 
+0000013873 00000 n 
+trailer
+<< /Size 14 /Root 1 0 R >>
+startxref
+13944
+%%EOF

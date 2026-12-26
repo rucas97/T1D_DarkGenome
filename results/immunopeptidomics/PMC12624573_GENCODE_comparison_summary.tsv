@@ -1,0 +1,9 @@
+dataset	observed_unique_sequences	candidate_unique_sequences	exact_full_sequence_matches	proper_subsequence_pairs	I_L_equivalent_pairs	exact_9mer_core_pairs
+table5_DR	521	962	0	0	0	0
+table5_DP	55	962	0	0	0	0
+table5_DQ	190	962	0	0	0	0
+table5_Class_I	3573	962	0	0	0	0
+table5_MHCII_combined	742	962	0	0	0	0
+table7_islet_PTM	948	962	0	0	0	0
+table8_fig4a	1111	962	0	0	0	0
+table8_Hpap_eluted	553	962	0	0	0	0

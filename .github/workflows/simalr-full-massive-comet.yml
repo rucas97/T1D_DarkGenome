@@ -1,0 +1,163 @@
+name: SIMALR full MassIVE Comet spectral screen
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - simalr-revision-2027
+    paths:
+      - ".github/workflows/simalr-full-massive-comet.yml"
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    outputs:
+      mgf_matrix: ${{ steps.inventory.outputs.mgf_matrix }}
+    steps:
+      - name: Check out revision branch
+        uses: actions/checkout@v4
+        with:
+          ref: simalr-revision-2027
+      - name: Download checksum-verified pilot target-decoy database artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: simalr-comet-targeted-pilot-51864702132
+          path: artifacts/prior
+          run-id: 51864702132
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Verify database and construct public MGF matrix
+        id: inventory
+        run: |
+          DB="artifacts/prior/data/reference/comet_database/SIMALR_target_decoy_search_targets.fasta"
+          MAP="artifacts/prior/data/reference/comet_database/SIMALR_target_database_mapping.tsv"
+          test -s "$DB"
+          test -s "$MAP"
+          echo "e54fea948b08c77a195deb9db5b77cd71789bf57db1bdc5de209ae5f50312eca  $DB" | sha256sum -c -
+          mkdir -p artifacts/search_database
+          cp "$DB" "$MAP" artifacts/search_database/
+          python - <<'PY'
+          import csv, json, urllib.request
+          url = "https://datasetcache.gnps2.org/datasette/database/filename.csv?_size=max&dataset__exact=MSV000093843"
+          req = urllib.request.Request(url, headers={"User-Agent":"SIMALR-public-data-audit/1.0"})
+          with urllib.request.urlopen(req, timeout=90) as response:
+              rows = list(csv.DictReader(response.read().decode("utf-8-sig").splitlines()))
+          mgfs = sorted({r["filepath"] for r in rows if r.get("filepath","").lower().endswith(".mgf")})
+          if len(mgfs) != 52:
+              raise SystemExit(f"Expected 52 MGF inventory entries; found {len(mgfs)}")
+          size_by_path = {r["filepath"]:int(r["size"]) for r in rows if r.get("filepath","").lower().endswith(".mgf")}
+          matrix = [{"id":str(i+1),"filepath":p,"filename":p.rsplit("/",1)[-1],"size":size_by_path[p]} for i,p in enumerate(mgfs)]
+          with open("artifacts/search_database/mgf_matrix.json","w") as f:
+              json.dump(matrix,f,indent=2)
+          print(json.dumps({"mgf_files":len(mgfs),"total_expected_bytes":sum(int(r["size"]) for r in rows if r.get("filepath","").lower().endswith(".mgf"))}))
+          with open(__import__("os").environ["GITHUB_OUTPUT"],"a") as f:
+              f.write("mgf_matrix="+json.dumps(matrix,separators=(",",":"))+"\n")
+          PY
+      - name: Upload reusable search database and inventory
+        uses: actions/upload-artifact@v4
+        with:
+          name: simalr-full-massive-search-database
+          path: artifacts/search_database/
+          retention-days: 30
+
+  search:
+    needs: prepare
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        include: ${{ fromJSON(needs.prepare.outputs.mgf_matrix) }}
+    name: MGF ${{ matrix.id }} - ${{ matrix.filename }}
+    steps:
+      - name: Check out revision branch
+        uses: actions/checkout@v4
+        with:
+          ref: simalr-revision-2027
+      - name: Download reusable search database
+        uses: actions/download-artifact@v4
+        with:
+          name: simalr-full-massive-search-database
+          path: artifacts/search_database
+      - name: Download public MassIVE MGF and verify inventory size
+        env:
+          MGF_PATH: ${{ matrix.filepath }}
+          MGF_SIZE: ${{ matrix.size }}
+        run: |
+          python - <<'PY'
+          import os, time, urllib.error, urllib.parse, urllib.request
+          accession="MSV000093843"
+          path=os.environ["MGF_PATH"]
+          expected=int(os.environ["MGF_SIZE"])
+          rel=urllib.parse.quote("f."+accession+"/"+path,safe="")
+          url="https://massive.ucsd.edu/ProteoSAFe/DownloadResultFile?forceDownload=true&file="+rel
+          os.makedirs("artifacts/raw",exist_ok=True)
+          out="artifacts/raw/"+os.path.basename(path)
+          last_error=None
+          for attempt in range(10):
+              try:
+                  req=urllib.request.Request(url,headers={"User-Agent":"SIMALR-MassIVE-public-reconstruction/1.0","Accept":"application/octet-stream"})
+                  with urllib.request.urlopen(req,timeout=240) as r, open(out,"wb") as f:
+                      while True:
+                          b=r.read(1024*1024)
+                          if not b: break
+                          f.write(b)
+                  actual=os.path.getsize(out)
+                  if actual!=expected:
+                      raise RuntimeError(f"Size mismatch: {actual} != {expected}")
+                  print({"filepath":path,"bytes":actual,"inventory_size_verified":True,"attempt":attempt+1})
+                  break
+              except urllib.error.HTTPError as e:
+                  last_error=e
+                  if e.code not in (429,500,502,503,504) or attempt==9: raise
+                  delay=min(180,15*(2**attempt))
+                  print(f"MassIVE HTTP {e.code}; retry {attempt+1}/9 after {delay}s")
+                  time.sleep(delay)
+              except (urllib.error.URLError, TimeoutError) as e:
+                  last_error=e
+                  if attempt==9: raise
+                  delay=min(180,15*(2**attempt))
+                  print(f"MassIVE network error; retry {attempt+1}/9 after {delay}s: {e}")
+                  time.sleep(delay)
+          else:
+              raise SystemExit(f"Download failed after retries: {last_error}")
+          PY
+      - name: Normalize MGF without changing fragment peaks
+        run: |
+          python scripts/reconstruction/normalize_mgf_for_comet.py --input-dir artifacts/raw --outdir artifacts/normalized
+      - name: Download Comet 2026.03.0
+        run: |
+          mkdir -p tools
+          curl --fail --location --retry 5 --retry-all-errors https://github.com/UWPR/Comet/releases/download/v2026.03.0/comet.linux.exe --output tools/comet
+          chmod +x tools/comet
+          sha256sum tools/comet | tee tools/comet.sha256
+      - name: Search this MGF under both documented tolerance settings
+        run: |
+          python scripts/reconstruction/run_comet_search.py \
+            --comet tools/comet \
+            --database artifacts/search_database/SIMALR_target_decoy_search_targets.fasta \
+            --mgf-dir artifacts/normalized \
+            --outdir results/comet_full_massive/${{ matrix.id }} \
+            --threads 2
+      - name: Calculate target-decoy q-values and audit SIMALR candidates
+        if: always() && hashFiles('results/comet_full_massive/**/*.pin') != ''
+        run: |
+          python scripts/reconstruction/score_comet_pin.py \
+            --search-dir results/comet_full_massive/${{ matrix.id }} \
+            --mapping-tsv artifacts/search_database/SIMALR_target_database_mapping.tsv \
+            --outdir results/comet_full_massive/${{ matrix.id }}/scoring
+      - name: Upload per-file spectra search and scoring
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: simalr-full-massive-comet-${{ matrix.id }}
+          path: |
+            results/comet_full_massive/${{ matrix.id }}/
+            artifacts/normalized/
+            tools/comet.sha256
+          if-no-files-found: warn
+          retention-days: 30
