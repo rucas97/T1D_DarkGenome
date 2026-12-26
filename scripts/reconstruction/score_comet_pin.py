@@ -53,20 +53,36 @@ def add_q_values(rows, score_key="score"):
 
 
 def read_pin(path):
+    """Read Comet PIN rows, including every protein ID after the Proteins column.
+
+    Comet writes multiple protein accessions as additional tab-separated fields,
+    not as a single delimited value. csv.DictReader stores those extra fields
+    under a None key, which would silently drop all but the first accession.
+    """
     with path.open(encoding="utf-8", errors="replace", newline="") as handle:
-        reader = csv.DictReader(handle, delimiter="\t")
+        reader = csv.reader(handle, delimiter="\\t")
+        try:
+            header = next(reader)
+        except StopIteration:
+            return []
+        columns = {name.lower(): index for index, name in enumerate(header)}
+        required = {"label", "xcorr", "specid", "peptide", "proteins"}
+        if not required.issubset(columns):
+            raise ValueError(f"PIN file {path} missing columns: {sorted(required - set(columns))}")
         rows = []
-        for row in reader:
-            try:
-                label = int(float(get_value(row, "Label")))
-                score = float(get_value(row, "Xcorr", "xcorr"))
-            except Exception:
+        for values in reader:
+            if len(values) <= columns["proteins"]:
                 continue
-            spec_id = get_value(row, "SpecId", "SpecID", "Spec")
+            try:
+                label = int(float(values[columns["label"]]))
+                score = float(values[columns["xcorr"]])
+            except (ValueError, IndexError):
+                continue
+            spec_id = values[columns["specid"]]
             if not spec_id:
                 continue
-            peptide = peptide_sequence(get_value(row, "Peptide"))
-            proteins = proteins_from_field(get_value(row, "Proteins"))
+            peptide = peptide_sequence(values[columns["peptide"]])
+            proteins = proteins_from_field(" ".join(values[columns["proteins"]:]))
             spectrum_key = spec_id.rsplit("_", 1)[0] if "_" in spec_id and spec_id.rsplit("_", 1)[1].isdigit() else spec_id
             rows.append({
                 "spec_id": spec_id,
@@ -78,7 +94,7 @@ def read_pin(path):
                 "pin_file": path.name,
                 "sample": path.stem.replace(".pin", ""),
                 "config": path.parent.name,
-                "raw_row": row,
+                "raw_row": dict(zip(header, values)),
             })
     return rows
 
