@@ -88,7 +88,7 @@ jobs:
             --outdir data/reference/sage_database \
             --background-per-candidate 500
 
-      - name: Download Sage 0.14.7 stable Linux binary
+      - name: Download and verify Sage Linux binary
         run: |
           mkdir -p tools/sage
           curl --fail --location --retry 5 --retry-delay 5 --retry-all-errors \
@@ -109,8 +109,7 @@ jobs:
             --fasta data/reference/sage_database/SIMALR_target_decoy_search_targets.fasta \
             --mgf-dir artifacts/normalized_mgf \
             --outdir results/sage_simalr_pilot \
-            --threads 1 \\
-            --batch-size 1
+            --threads 1
 
       - name: Upload SIMALR Sage pilot search and database audit
         if: always()
