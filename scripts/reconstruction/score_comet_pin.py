@@ -60,7 +60,7 @@ def read_pin(path):
     under a None key, which would silently drop all but the first accession.
     """
     with path.open(encoding="utf-8", errors="replace", newline="") as handle:
-        reader = csv.reader(handle, delimiter="\\t")
+        reader = csv.reader(handle, delimiter="\t")
         try:
             header = next(reader)
         except StopIteration:
