@@ -7,7 +7,6 @@ on:
     paths:
       - ".github/workflows/simalr-sage-targeted-search.yml"
       - "scripts/reconstruction/run_sage_search.py"
-      - "scripts/reconstruction/build_simalr_comet_database.py"
       - "scripts/reconstruction/normalize_mgf_for_comet.py"
       - "scripts/reconstruction/compare_mzid_peptides.py"
   workflow_dispatch:
@@ -19,20 +18,21 @@ permissions:
 jobs:
   targeted-sage-search:
     runs-on: ubuntu-24.04
-    timeout-minutes: 60
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        mgf_file:
+          - "20201202_Lumos_Stern_Islet_Set1_DP_3.mzid_20201202_Lumos_Stern_Islet_Set1_DP_3.MGF"
+          - "20201202_Lumos_Stern_Islet_Set1_DQ_4.mzid_20201202_Lumos_Stern_Islet_Set1_DQ_4.MGF"
+          - "20201202_Lumos_Stern_Islet_Set1_DR_2.mzid_20201202_Lumos_Stern_Islet_Set1_DR_2.MGF"
+          - "20201202_Lumos_Stern_Islet_Set1_blank_1.mzid_20201202_Lumos_Stern_Islet_Set1_blank_1.MGF"
     steps:
       - name: Check out revision branch
         uses: actions/checkout@v4
         with:
           ref: simalr-revision-2027
-
-      - name: Download closest-prior-release human Swiss-Prot artifact
-        uses: actions/download-artifact@v4
-        with:
-          name: simalr-uniprot-swissprot-2019-02-51862404955
-          path: artifacts/uniprot
-          run-id: 51862404955
-          github-token: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Download MassIVE MGF and mzIdentML pilot artifact
         uses: actions/download-artifact@v4
@@ -50,6 +50,27 @@ jobs:
           run-id: 51861095869
           github-token: ${{ secrets.GITHUB_TOKEN }}
 
+      - name: Download verified combined target-decoy search database
+        uses: actions/download-artifact@v4
+        with:
+          name: simalr-comet-targeted-pilot-51864702132
+          path: artifacts/comet
+          run-id: 51864702132
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Verify shared search database checksum
+        run: |
+          python - <<'PY'
+          import hashlib
+          from pathlib import Path
+          p = Path("artifacts/comet/data/reference/comet_database/SIMALR_target_decoy_search_targets.fasta")
+          h = hashlib.sha256(p.read_bytes()).hexdigest()
+          expected = "e54fea948b08c77a195deb9db5b77cd71789bf57db1bdc5de209ae5f50312eca"
+          print({"database": str(p), "sha256": h, "expected": expected})
+          if h != expected:
+              raise SystemExit("Shared target-decoy database checksum mismatch")
+          PY
+
       - name: Compare original MZID pass-threshold peptides with SIMALR candidates
         run: |
           python scripts/reconstruction/compare_mzid_peptides.py \
@@ -62,31 +83,6 @@ jobs:
           python scripts/reconstruction/normalize_mgf_for_comet.py \
             --input-dir artifacts/massive/massive_inventory/probe/files/peak \
             --outdir artifacts/normalized_mgf
-
-      - name: Download versioned cRAP contaminant FASTA files
-        run: |
-          mkdir -p data/reference/cRAP
-          curl --fail --location --retry 5 --retry-delay 5 --retry-all-errors \
-            "https://zenodo.org/records/15115102/files/crap_gpm.fasta?download=1" \
-            --output data/reference/cRAP/crap_gpm.fasta
-          curl --fail --location --retry 5 --retry-delay 5 --retry-all-errors \
-            "https://zenodo.org/records/15115102/files/crap_ccp.fasta?download=1" \
-            --output data/reference/cRAP/crap_ccp.fasta
-          curl --fail --location --retry 5 --retry-delay 5 --retry-all-errors \
-            "https://zenodo.org/records/15115102/files/crap_maxquant.fasta.gz?download=1" \
-            --output data/reference/cRAP/crap_maxquant.fasta.gz
-          sha256sum data/reference/cRAP/* | tee data/reference/cRAP/SHA256SUMS.txt
-
-      - name: Build combined target database and matched lncRNA ORF background
-        run: |
-          python scripts/reconstruction/build_simalr_comet_database.py \
-            --human-fasta artifacts/uniprot/SwissProt_Human_2019_02_canonical_plus_isoforms.fasta \
-            --orfs-tsv artifacts/reference/results/orfs/SIMALR_GENCODE_v46_transcript_sense.tsv \
-            --lncrna-fasta artifacts/reference/data/reference/simalr_recovery/gencode.v46.lncRNA_transcripts.fa.gz \
-            --mzid-dir artifacts/massive/massive_inventory/probe/files/library \
-            --crap-dir data/reference/cRAP \
-            --outdir data/reference/sage_database \
-            --background-per-candidate 500
 
       - name: Download and verify Sage Linux binary
         run: |
@@ -102,12 +98,13 @@ jobs:
           "$SAGE_BIN" --version
           echo "SAGE_BIN=$SAGE_BIN" >> "$GITHUB_ENV"
 
-      - name: Run Sage searches with both documented tolerance configurations
+      - name: Run isolated Sage searches for ${{ matrix.mgf_file }}
         run: |
           python scripts/reconstruction/run_sage_search.py \
             --sage "$SAGE_BIN" \
-            --fasta data/reference/sage_database/SIMALR_target_decoy_search_targets.fasta \
+            --fasta artifacts/comet/data/reference/comet_database/SIMALR_target_decoy_search_targets.fasta \
             --mgf-dir artifacts/normalized_mgf \
+            --mgf-file "${{ matrix.mgf_file }}" \
             --outdir results/sage_simalr_pilot \
             --threads 1
 
@@ -115,13 +112,11 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: simalr-sage-targeted-pilot-${{ github.run_id }}
+          name: simalr-sage-targeted-pilot-${{ matrix.mgf_file }}-${{ github.run_id }}
           path: |
-            data/reference/sage_database/
-            data/reference/cRAP/
-            artifacts/normalized_mgf/
-            results/mzid_simalr_comparison/
             results/sage_simalr_pilot/
+            results/mzid_simalr_comparison/
+            artifacts/normalized_mgf/mgf_normalization_manifest.json
             tools/sage/SHA256SUMS.txt
           if-no-files-found: warn
           retention-days: 30
