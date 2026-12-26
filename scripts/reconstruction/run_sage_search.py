@@ -69,7 +69,8 @@ def main():
     parser.add_argument("--fasta", type=Path, required=True)
     parser.add_argument("--mgf-dir", type=Path, required=True)
     parser.add_argument("--outdir", type=Path, required=True)
-    parser.add_argument("--threads", type=int, default=2)
+    parser.add_argument("--threads", type=int, default=1)
+    parser.add_argument("--mgf-file", type=str, help="Process only this exact MGF filename")
     args = parser.parse_args()
 
     sage = args.sage.resolve()
@@ -77,8 +78,11 @@ def main():
     mgf_dir = args.mgf_dir.resolve()
     args.outdir.mkdir(parents=True, exist_ok=True)
     mgf_files = sorted(mgf_dir.glob("*.MGF"))
+    if args.mgf_file:
+        mgf_files = [path for path in mgf_files if path.name == args.mgf_file]
     if not mgf_files:
-        raise SystemExit(f"No normalized MGF files found in {mgf_dir}")
+        requested = f" matching {args.mgf_file!r}" if args.mgf_file else ""
+        raise SystemExit(f"No normalized MGF files found in {mgf_dir}{requested}")
 
     version = subprocess.run([str(sage), "--version"], text=True, capture_output=True, check=True)
     manifest = {
