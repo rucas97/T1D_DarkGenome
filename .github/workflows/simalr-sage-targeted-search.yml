@@ -18,7 +18,7 @@ permissions:
 
 jobs:
   targeted-sage-search:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 60
     steps:
       - name: Check out revision branch
@@ -109,7 +109,8 @@ jobs:
             --fasta data/reference/sage_database/SIMALR_target_decoy_search_targets.fasta \
             --mgf-dir artifacts/normalized_mgf \
             --outdir results/sage_simalr_pilot \
-            --threads 2
+            --threads 1 \\
+            --batch-size 1
 
       - name: Upload SIMALR Sage pilot search and database audit
         if: always()
