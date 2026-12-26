@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run Sage 0.14.7 searches on normalized MassIVE MGF files with a documented no-enzyme setup."""
+"""Run pinned Sage searches on normalized MassIVE MGF files with a documented no-enzyme setup."""
 import argparse
 import hashlib
 import json
