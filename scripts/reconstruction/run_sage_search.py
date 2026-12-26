@@ -19,7 +19,7 @@ def sha256(path):
 def build_config(fasta, mgf_files, output_dir, precursor_ppm, fragment_da):
     return {
         "database": {
-            "bucket_size": 8192,
+            "bucket_size": 32768,
             "enzyme": {
                 "missed_cleavages": 0,
                 "min_len": 8,
